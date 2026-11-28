@@ -96,8 +96,20 @@ jobs:
           grep -q 'Set investigation sensitivity' /tmp/console.html
           curl --fail http://localhost:8000/v1/config
           ! grep -q 'id="signin-form"' /tmp/console.html
-      - name: Exercise isolated workspace recovery
-        run: docker compose exec -T corca python -m backend.pilot recovery --db /var/lib/corca/corca.db --work-dir /tmp/pilot-drill --out /tmp/pilot-recovery.json
+      - uses: astral-sh/setup-uv@v6
+      - name: Rehearse production operations in Docker
+        run: |
+          uv sync --frozen --extra server
+          uv run --no-sync python -m e2e.check_readiness \
+            --image "$CORCA_IMAGE" --out results/readiness/rehearsal.json
+      - name: Retain readiness rehearsal evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: corca-readiness-rehearsal
+          path: results/readiness/rehearsal.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Publish the verified image to GitHub Container Registry
         if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
