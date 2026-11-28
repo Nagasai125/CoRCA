@@ -77,7 +77,6 @@ test('evaluation history orders completed runs and stays anchored at an older se
   assert.equal(runs[0].id,'1','history sorting must not mutate received reports');
 });
 
-test('evaluation rerenders retain selected run, explicit no comparison, case, and incident page',()=>{
   function h(tag,props={},...children){
     const node={tag,props,dataset:{case:props['data-case']},children:children.flat().filter(c=>c!=null),events:{},classList:{add(){}},
       append(...items){this.children.push(...items.flat().filter(c=>c!=null));},replaceChildren(...items){this.children=items.flat().filter(c=>c!=null);},
@@ -86,23 +85,81 @@ test('evaluation rerenders retain selected run, explicit no comparison, case, an
     return node;
   }
   context.document={createElementNS:(_ns,tag)=>h(tag),createTextNode:text=>text};
+  const all=node=>typeof node==='object'&&node?[node,...node.children.flatMap(all)]:[];
+
+test('one incident shows its actual rank and timing without a history chart or comparison panel',()=>{
+  const host=h('div'),opened=[],run={id:1,name:'Reviewed windows',evidence_kind:'reviewed',cases:[]};
+  for(const [changes,label] of [[{},'rank 1'],[{predicted:['other']},'not found'],[{status:'failed'},'unavailable']]){
+    run.cases=[incident({seconds:0,diagnosis_id:'diagnosis-one',...changes})];
+    visuals.evaluations({host,h,runs:[run],openDiagnosis:id=>opened.push(id)});
+    const nodes=all(host);
+    assert.ok(nodes.some(n=>n.children.includes(label)));
+    assert.match(JSON.stringify(host),/One recorded timing: 0 s/);
+    assert.doesNotMatch(JSON.stringify(host),/case-grid|rank-stack|ref-changes|→|Time to result distribution/);
+    nodes.find(n=>n.children.includes('Open selected diagnosis')).props.onclick();
+    assert.equal(opened.at(-1),'diagnosis-one');
+  }
+});
+
+test('sparse history keeps a bounded grid and accessible cells for long run names',()=>{
+  const host=h('div'),name='Reviewed windows '.repeat(10).trim();
+  const runs=[2,1].map(id=>({id,name:name+id,scope:'same',dataset_id:'fixed',evidence_kind:'reviewed',cases:[incident({predicted:id===1?['wrong']:['db']})]}));
+  visuals.evaluations({host,h,runs});
+  const nodes=all(host),grid=nodes.find(n=>n.props.class==='case-grid');
+  const chart=nodes.find(n=>n.tag==='section'&&n.children[0].children?.includes('Every incident, every run'));
+  assert.ok(chart.children.findIndex(n=>n.props.class?.includes('case-grid-scroll')) <
+    chart.children.findIndex(n=>n.props.class==='case-history'));
+  assert.equal(grid.props.style,'width:calc(var(--run-column) + 1 * 1.875rem)');
+  assert.deepEqual(nodes.filter(n=>n.props.scope==='row').map(n=>n.children[0]),[name+1,name+2]);
+  assert.deepEqual(nodes.filter(n=>n.props.class==='case-cell').map(n=>n.props['aria-label']),[`Incident #1, DB, ${name}1: not found`,`Incident #1, DB, ${name}2: rank 1`]);
+  assert.match(JSON.stringify(host),/Got better · 1/);
+});
+
+test('evaluation rerenders retain selected run, explicit no comparison, case, and incident page',()=>{
   const cases=Array.from({length:60},(_,i)=>incident({case_id:'case-'+(i+1)}));
   cases[0]={...cases[0],status:'failed',seconds:1};
   const runs=Array.from({length:12},(_,i)=>({id:String(i+1),name:'run '+(i+1),run_key:'run:'+(i+1),completed_at:`2026-10-${String(i+1).padStart(2,'0')}T00:00:00Z`,dataset_id:'fixed',scope:'same',evidence_kind:'synthetic',cases,gates:[],limitations:[]}));
-  const state={runId:'3',compareId:'',caseId:'case-60',page:1},host=h('div');let refreshes=0;
-  const all=node=>typeof node==='object'&&node?[node,...node.children.flatMap(all)]:[];
-  const draw=()=>visuals.evaluations({host,h,runs,state,onRefresh:()=>refreshes++});
+  const state={runId:'3',compareId:'',caseId:'case-60',page:2},host=h('div');let refreshes=0;
+  runs[1].cases=cases.map(c=>({...c,predicted:[],diagnosis_id:'older-'+c.case_id}));
+  runs[2].cases=cases.map(c=>({...c,diagnosis_id:'active-'+c.case_id}));
+  runs[2].gates=[{name:'Minimum recall',status:'fail',criterion:'Recover all causes'}];
+  const opened=[],draw=()=>visuals.evaluations({host,h,runs,state,onRefresh:()=>refreshes++,openDiagnosis:id=>opened.push(id)});
+  const button=text=>all(host).find(n=>n.tag==='button'&&n.children.includes(text));
+  const cell=label=>all(host).find(n=>n.props['aria-label']?.startsWith(label));
+  const pressed=()=>all(host).filter(n=>n.props.class==='case-cell'&&n.props['aria-pressed']==='true').map(n=>n.props['aria-label']);
   draw();
   let nodes=all(host);
+  const result=host.children[1].children[0];
+  assert.match(JSON.stringify(result),/Exact cause matches: 59 of 60 fault incidents/);
+  assert.match(JSON.stringify(result),/Gate failed/);
+  assert.match(JSON.stringify(result),/Minimum recall/);
+  assert.ok(host.children[1].children.slice(1).every(n=>n.tag==='details'&&!n.props.open));
   assert.equal(nodes.find(n=>n.props['aria-label']==='Evaluation run').value,'3');
   assert.equal(nodes.find(n=>n.props['aria-label']==='Compare evaluation with').value,'');
   assert.equal(nodes.find(n=>n.props['aria-label']==='Inspect incident').value,'case-60');
   assert.match(JSON.stringify(host),/Showing 51–60 of 60/);
   assert.match(JSON.stringify(host),/Recorded completion times include failures/);
+  assert.doesNotMatch(JSON.stringify(host),/ref-changes/);
+  cell('Incident #60, DB, run 1:').props.onclick();
+  assert.equal(button('Open selected diagnosis'),undefined);
+  cell('Incident #60, DB, run 2:').props.onclick();
+  button('Open selected diagnosis').props.onclick();
+  assert.deepEqual(opened,['older-case-60']);
   const compare=nodes.find(n=>n.props['aria-label']==='Compare evaluation with');compare.value='2';compare.events.change();
   draw();nodes=all(host);
   assert.equal(nodes.find(n=>n.props['aria-label']==='Compare evaluation with').value,'2');
-  assert.equal(state.page,1);assert.equal(state.caseId,'case-60');
+  assert.match(JSON.stringify(host),/Changed since run 2/);
+  assert.equal(state.page,2);assert.equal(state.caseId,'case-60');
+  assert.deepEqual(pressed(),['Incident #60, DB, run 2: unavailable']);
+  button('Open selected diagnosis').props.onclick();assert.equal(opened.at(-1),'older-case-60');
+  assert.match(JSON.stringify(host.children[1].children[0]),/vs 0.000 for run 2 \(\+0.983\)/);
+  button('Previous incidents').props.onclick();
+  assert.equal(state.page,1);
+  assert.equal(state.caseId,'case-60');
+  assert.deepEqual(pressed(),[]);
+  assert.match(JSON.stringify(host),/Showing 26–50 of 60/);
+  const picker=cell('Inspect incident');picker.value='case-60';picker.events.change();
+  assert.equal(state.page,2);assert.deepEqual(pressed(),['Incident #60, DB, run 3: rank 1']);
   const run=nodes.find(n=>n.props['aria-label']==='Evaluation run');run.value='1';run.events.change();
   assert.equal(state.compareId,'','oldest run should not default to a later comparison');
   assert.equal(state.page,0);

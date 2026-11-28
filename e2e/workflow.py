@@ -53,7 +53,7 @@ def open_app(p, path="/app", **kw):
 
 
 def nav(page, view):
-    if view in ('services', 'team'):
+    if view == 'services':
         page.locator('.sidebar [data-view="integrations"]').click()
         page.locator(f'.setup-tabs [data-view="{view}"]').click()
     else:
@@ -214,7 +214,7 @@ def persist(p):
     check("services/dependencies survive restart", deps == len(EDGES), f"{deps} dependencies")
     check("sensitivity survives restart", page.input_value("#sensitivity") == "6", page.input_value("#sensitivity"))
     browser.close()
-    for view in ("overview", "diagnoses", "alerts", "logs", "services", "integrations", "quality", "guide", "team"):
+    for view in ("overview", "diagnoses", "alerts", "logs", "services", "integrations", "quality", "guide"):
         b, pg, errs = open_app(p, path=f"/app?view={view}", viewport={"width": 375, "height": 800})
         pg.wait_for_timeout(800)
         expect(pg.locator(f"#view-{view}")).to_be_visible()

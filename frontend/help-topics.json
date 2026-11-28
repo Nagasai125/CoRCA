@@ -73,16 +73,16 @@
   },
   {
     "id": "access",
-    "title": "Accounts and permissions",
-    "view": "team",
-    "keywords": "account accounts user users login sign sign-in password passwords administrator admin responder role roles permission permissions access session sso mfa identity audit team activity add person people invite invitation",
-    "body": "Open Settings → Team & access. A deployment operator creates the first administrator with the local backend.access bootstrap-admin command shown there; there is no default password or public registration. After bootstrap everyone signs in. Administrators create people, manage roles, disable accounts, reset passwords, change monitoring/services/sensitivity/calibration, and review activity. Responders investigate incidents, analyze logs, verify metrics, discover services, and read shared history. Everyone can change their own password with the current password. Password changes/resets, role changes, and disabling an account revoke its sessions. Browser sessions expire after eight hours. Local accounts do not include SSO, MFA, or tenant isolation. Successful configuration changes and audit entries commit together. Without accounts, local access is shared and cannot be attributed to individuals.",
-    "summary": "Open Settings → Team & access. Administrators add people, manage roles, reset passwords, and review activity. Responders investigate and read shared history. Everyone can change their own password. The first administrator must be created on the deployment host; there is no default password."
+    "title": "Sign-in and permissions",
+    "view": "guide",
+    "keywords": "account accounts login sign sign-in password passwords administrator admin responder role roles permission permissions access session sso mfa add person invite",
+    "body": "If your deployment requires sign-in, use the account issued by your deployment administrator. Administrators manage workspace settings. Responders can investigate incidents and read saved results. Contact your deployment administrator to request a new account or password reset.",
+    "summary": "Use your assigned account if prompted to sign in. Contact your deployment administrator to request a new account or password reset."
   },
   {
     "id": "recovery",
     "title": "Backups and recovery",
-    "view": "team",
+    "view": "guide",
     "keywords": "backup backups restore recovery restart rollback storage database lost history session ",
     "body": "Workspace settings, diagnoses, alerts, users, and activity persist in SQLite on the deployment volume. Use backend.admin backup for a consistent database snapshot and restore into a new path while the service is stopped. Provider credentials are stored separately and need their matching private files or a fresh connection after restore. The restore CLI removes restored browser sessions. Reconcile account changes against the backup date before reopening access. Set CORCA_REQUIRE_ACCOUNTS=1 after first-administrator bootstrap to refuse account-free startup after an old/empty restore. Interrupted running jobs are requeued on startup. Run one replica; backup/recovery drills and target-environment acceptance are still required. There is no automatic history retention.",
     "summary": "Workspace history and settings persist in SQLite. Back up the database and saved provider credentials separately. Restore into a new path while the service is stopped, then verify account access and connections. The restore command revokes restored sessions. Ask your deployment administrator to perform recovery."
@@ -92,7 +92,7 @@
     "title": "What is available today",
     "view": "guide",
     "keywords": "jenkins patch nightly pipeline ci cd remediation auto fix automate oauth sso mfa tenant enterprise production reliable reliability availability supported limitations limits ",
-    "body": "CoRCA is a self-hosted beta with metrics adapters, investigations, an Alertmanager inbox, uploaded log analysis, local accounts/roles, and configuration activity. Jenkins build/patch-analysis/nightly-review integration is proposed and is not implemented. Automatic remediation, provider OAuth, SSO, MFA, tenant isolation, and multi-replica availability are not implemented. Test counts and fixture success do not establish customer accuracy or production availability. Verify real provider access, alert delivery, independent incident usefulness, load, recovery, and operational ownership for each deployment.",
+    "body": "CoRCA is a self-hosted beta with metrics adapters, investigations, an Alertmanager inbox, uploaded log analysis, and optional deployment sign-in. Jenkins build/patch-analysis/nightly-review integration is proposed and is not implemented. Automatic remediation, provider OAuth, SSO, MFA, tenant isolation, and multi-replica availability are not implemented. Test counts and fixture success do not establish customer accuracy or production availability. Verify real provider access, alert delivery, independent incident usefulness, load, recovery, and operational ownership for each deployment.",
     "summary": "Jenkins integration is not implemented. Automatic remediation, provider OAuth, SSO, MFA, tenant isolation, and multi-replica availability are also unavailable. CoRCA is a self-hosted beta; verify real monitoring, diagnosis usefulness, load, and recovery for your deployment."
   },
   {
@@ -101,7 +101,7 @@
     "view": "guide",
     "keywords": "help assistant bot chat ai privacy model question questions understand explain guide guides ",
     "body": "The help bot explains CoRCA using bundled product guides and basic setup status: current screen, role, provider type, service count, and enabled investigation methods. It cannot operate the app, inspect incident evidence, execute commands, or change settings. Without an AI provider, Guide answers find relevant guide excerpts; this is not generative AI. With AI enabled by a deployment administrator, questions and recent chat messages go to OpenAI with the product guides and basic setup status. No logs, raw queries, credentials, service names, alert text, or diagnosis contents are automatically attached. Do not type secrets or sensitive incident data into chat. Chat stays in page memory, is not saved by CoRCA, and clears on reload or Clear chat. AI can be wrong; check the cited guides. Provider-side data policies still apply.",
-    "summary": "Ask about setup, alerts, results, logs, or team access. Guide answers use local product guides; generative AI is optional and must be configured by an administrator. This bot cannot inspect incident evidence or change settings. Don’t type secrets. Use the source links to check answers."
+    "summary": "Ask about setup, alerts, results, logs, or evaluations. Guide answers use local product guides; generative AI is optional and must be configured by an administrator. This bot cannot inspect incident evidence or change settings. Don’t type secrets. Use the source links to check answers."
   },
   {
     "id": "quality",

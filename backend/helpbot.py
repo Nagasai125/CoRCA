@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 import requests
 
-VIEWS = ('overview','diagnoses','alerts','logs','services','integrations','team','guide','quality')
+VIEWS = ('overview','diagnoses','alerts','logs','services','integrations','guide','quality')
 TOPICS = json.loads((Path(__file__).parent.parent / 'frontend' / 'help-topics.json').read_text())
 BY_ID = {topic['id']:topic for topic in TOPICS}
 STOP = set('a an the i me my we you your it its is are was be to for and or of in on can could do does how what where why with this that please tell about want need would'.split())
@@ -121,7 +121,7 @@ class HelpBot:
         sources=relevant(body.question,body.history)
         if not sources:
             sources=[BY_ID['getting-started'],BY_ID['limits']]
-            answer="I couldn't find a guide that answers that question. Try asking about connections, alerts, diagnoses, logs, or team access."
+            answer="I couldn't find a guide that answers that question. Try asking about connections, alerts, diagnoses, logs, or evaluations."
         else:
             sources=sources[:1]
             answer=sources[0]['summary']
