@@ -1,6 +1,7 @@
 """Operator checks for a single-team pilot; never grants production approval."""
 import argparse
 from datetime import datetime, timezone
+import getpass
 import hashlib
 import json
 import math
@@ -21,12 +22,15 @@ MANUAL_GATES = ["real_incident_accuracy", "healthy_window_abstention", "alert_de
                 "sustained_load_and_deadlines", "application_recovery_and_rollback", "access_and_operational_owner_review"]
 
 
-def preflight(url, token=None, verify_metrics=False):
+def preflight(url, token=None, verify_metrics=False, *, account=None):
     parsed = urlsplit(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise ValueError("Use an HTTP(S) deployment URL without credentials, query parameters, or fragments.")
-    if token and parsed.scheme != "https" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
-        raise ValueError("Use HTTPS before sending a deployment token to a remote host.")
+    if (token or account) and parsed.scheme != "https" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+        raise ValueError("Use HTTPS before sending credentials to a remote host.")
+    if token and account:
+        raise ValueError("Choose a named account or an API token.")
+    url = url.rstrip("/")
     headers = {"X-API-Key": token} if token else {}
     checks, values = [], {}
     endpoints = [("liveness", "/healthz"), ("workspace_storage", "/readyz"),
@@ -34,10 +38,23 @@ def preflight(url, token=None, verify_metrics=False):
     if verify_metrics:
         endpoints.append(("live_metrics", "/v1/integrations/check"))
     with requests.Session() as session:
+        signed_in = False
+        if account:
+            username, password = account
+            started = time.monotonic()
+            try:
+                response = session.request("POST", url + "/v1/access/login", json={"username": username, "password": password},
+                                           timeout=30, allow_redirects=False)
+                signed_in = response.status_code == 200
+            except requests.RequestException:
+                pass
+            checks.append({"name": "account_sign_in", "status": "pass" if signed_in else "fail",
+                           "seconds": round(time.monotonic() - started, 3),
+                           **({} if signed_in else {"detail": "Sign-in failed; check workspace access and credentials"})})
         for name, path in endpoints:
             started = time.monotonic()
             try:
-                response = session.request("POST" if name == "live_metrics" else "GET", url.rstrip("/") + path,
+                response = session.request("POST" if name == "live_metrics" else "GET", url + path,
                                            headers=headers, timeout=30, allow_redirects=False)
                 if response.status_code != 200:
                     raise ValueError(f"HTTP {response.status_code}; check deployment access or configuration")
@@ -54,6 +71,13 @@ def preflight(url, token=None, verify_metrics=False):
                 # Network errors may contain URLs; don't copy URLs, headers, or response bodies into evidence.
                 detail = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, requests.RequestException) else "Request failed; check connectivity and access"
                 checks.append({"name": name, "status": "fail", "detail": detail})
+        if signed_in:
+            try:
+                revoked = session.request("POST", url + "/v1/access/logout", timeout=30, allow_redirects=False).status_code == 200
+            except requests.RequestException:
+                revoked = False
+            checks.append({"name": "account_sign_out", "status": "pass" if revoked else "fail",
+                           **({} if revoked else {"detail": "Sign-out failed; check workspace connectivity and account sessions"})})
     config, metadata = values.get("configuration", {}), values.get("integration_metadata", {})
     source = metadata.get("prometheus", {})
     source = source if isinstance(source, dict) else {}
@@ -190,7 +214,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("preflight", help="Read deployment state; optionally verify recent telemetry")
     check.add_argument("--url", default="http://localhost:8000")
-    check.add_argument("--token-env", default="CORCA_API_TOKEN")
+    credentials = check.add_mutually_exclusive_group()
+    credentials.add_argument("--token-env", default="CORCA_API_TOKEN", help="Environment variable for shared-key deployments")
+    credentials.add_argument("--username", help="Named account for managed deployments; prompts for the password")
     check.add_argument("--verify-metrics", action="store_true")
     scoring = commands.add_parser("assess", help="Score exported diagnoses against confirmed incident labels")
     scoring.add_argument("--manifest", required=True)
@@ -205,7 +231,8 @@ def main():
         if destination.exists():
             raise ValueError("Report already exists; use a new --out path")
         if args.command == "preflight":
-            report = preflight(args.url, os.getenv(args.token_env), args.verify_metrics)
+            account = (args.username, getpass.getpass("CoRCA password: ")) if args.username else None
+            report = preflight(args.url, None if account else os.getenv(args.token_env), args.verify_metrics, account=account)
         elif args.command == "assess":
             report = assess(args.manifest)
         else:

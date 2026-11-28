@@ -4,6 +4,32 @@ The objective is to establish whether one team's CoRCA deployment is useful and
 operable with its real monitoring. This is not a multi-tenant SaaS release.
 No additional onboarding or dashboard screens are required for this milestone.
 
+## Rehearse on a disposable Docker workspace
+
+Use an always-on Linux Docker host for staging. It needs a persistent workspace
+volume, an HTTPS endpoint with a certificate trusted by reviewers, and a network
+route to the intended monitoring backend. Run one CoRCA instance. GitHub hosts
+the image and can run this rehearsal in CI. The staging service runs on the
+Docker host.
+
+From a development checkout with Docker Compose 2.24.4 or later and
+`uv sync --frozen --extra server` completed, build and check a local image:
+
+```sh
+docker compose build corca
+uv run --no-sync python -m e2e.check_readiness \
+  --image corca:0.2.0 --out results/readiness/rehearsal-001.json
+```
+
+The rehearsal creates a separate Docker project and workspace. It verifies
+HTTPS through a test gateway, named-account sign-in and sign-out, service-token
+scope, a diagnosis using synthetic Prometheus responses, six concurrent
+readers, application restart, and restore into a new database. The load check
+uses six clients for 30 seconds by default and requires zero failed reads and
+p95 below one second. These thresholds apply to the rehearsal. Agree separate
+workload, latency, and recovery targets for staging. The report is JSON and the
+disposable project is removed when the run finishes.
+
 ## Required evidence
 
 Assess the target deployment rather than relying on a previous local run.
@@ -57,10 +83,18 @@ the existing metrics-check endpoint. Without it, live metrics remain pending.
 No connections, thresholds, or diagnosis jobs are created or changed.
 The report includes endpoint timings; these individual timings are not a load test.
 
-For an authenticated deployment, set `CORCA_API_TOKEN` in the process environment,
-or select an existing variable with `--token-env`. Do not put the secret in command
-arguments. Remote token use requires HTTPS; redirects are not followed. Reports
-exclude deployment URLs, credential values, queries, and raw response bodies.
+For a deployment with named accounts, use `--username` with a responder or
+administrator account. The command prompts privately for the password and revokes
+its session after the checks. A shared-key deployment can supply `CORCA_API_TOKEN`
+through the process environment or specify a different variable with
+`--token-env`. Remote authentication requires HTTPS. Requests do not follow
+redirects. Reports exclude deployment URLs, credentials, queries, and response bodies.
+
+```sh
+.venv/bin/python -m backend.pilot preflight \
+  --url https://staging.example.org --username operator --verify-metrics \
+  --out results/pilot-m1/staging-preflight-001.json
+```
 
 Exit 0 means the command completed without a blocking setup failure; it never
 means production approval. Exit 2 means setup is incomplete and a report was

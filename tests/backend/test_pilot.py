@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 import requests
 
+from backend.access import Access
 from backend.api import Jobs, create_app
 from backend.pilot import assess, preflight, recovery
 from backend.telemetry import validate_source
@@ -63,6 +64,31 @@ def test_configured_preflight_queries_metrics_only_when_requested(monkeypatch, t
 def test_preflight_does_not_send_credentials_to_unsafe_urls(url, token):
     with pytest.raises(ValueError):
         preflight(url, token)
+
+
+def test_named_account_preflight_checks_metrics_and_revokes_its_session(monkeypatch, tmp_path):
+    db = tmp_path / "workspace.db"
+    access = Access(Jobs(db))
+    password = "fixture password for readiness"
+    access.create_user("operator", password, "administrator", bootstrap=True)
+    source = validate_source({"prometheus_url": "http://localhost:9090", "queries": {"cpu": "cpu"},
+                              "services": ["cart"], "edges": [], "step": 5})
+    with TestClient(create_app("alertmanager-test-token", {"baro": 6}, source=source, db_path=db,
+                               fetch=lambda *_: pd.DataFrame({"time": [1, 2], "cart_cpu": [1, 2]})),
+                    base_url="https://staging.example") as client:
+        bridge(monkeypatch, client)
+        report = preflight("https://staging.example", verify_metrics=True, account=("operator", password))
+        checks = {check["name"]: check["status"] for check in report["checks"]}
+        assert all(status == "pass" for status in checks.values())
+        assert {"account_sign_in", "account_sign_out", "live_metrics"} <= checks.keys()
+        assert client.get("/v1/config").status_code == 401
+        assert client.get("/v1/config", headers={"X-API-Key": "alertmanager-test-token"}).status_code == 403
+        assert password not in json.dumps(report)
+        denied = preflight("https://staging.example", account=("operator", "wrong password"))
+        assert denied["status"] == "needs_setup"
+        assert next(c for c in denied["checks"] if c["name"] == "account_sign_in")["status"] == "fail"
+    with pytest.raises(ValueError, match="Use HTTPS"):
+        preflight("http://staging.example", account=("operator", password))
 
 
 def manifest(tmp_path, jobs, truths):
@@ -153,7 +179,7 @@ def test_recovery_does_not_modify_live_workspace_or_keep_temporary_copies(tmp_pa
 def test_cli_reports_are_private_and_never_overwritten(tmp_path, monkeypatch):
     from backend import pilot
     report = tmp_path / "report.json"
-    monkeypatch.setattr(pilot, "preflight", lambda *args: {"kind": "pilot_preflight", "status": "needs_setup", "production_approved": False})
+    monkeypatch.setattr(pilot, "preflight", lambda *args, **kwargs: {"kind": "pilot_preflight", "status": "needs_setup", "production_approved": False})
     monkeypatch.setattr("sys.argv", ["pilot", "preflight", "--out", str(report)])
     with pytest.raises(SystemExit) as exc:
         pilot.main()
