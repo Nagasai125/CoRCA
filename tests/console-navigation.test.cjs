@@ -105,14 +105,14 @@ test('each route selects its own page and records navigable history', () => {
   const urls = [];
   const location = {search: '?view=overview', hash: ''};
   const context = vm.createContext({
-    views, selected: null, config: null, discovery: null, location, helpOriginView:"overview", refreshAlerts() {}, loadHelp() {}, loadHomeAlerts() {}, loadTeam() {}, loadQuality() {}, openHelp() { pages["help-drawer"].open=true; },
+    views, selected: null, config: null, discovery: null, location, helpOriginView:"overview", refreshAlerts() {}, loadHelp() {}, loadHomeAlerts() {}, loadQuality() {}, openHelp() { pages["help-drawer"].open=true; },
     $: id => pages[id],
     document: {querySelectorAll: () => links},
     window: {scrollTo() {}},
     history: {pushState(_state, _title, url) { urls.push(url); location.search = url; }},
   });
   vm.runInContext(handler('  function navigate(', '  function restoreLocation()'), context);
-  const routes = ['diagnoses', 'alerts', 'logs', 'services', 'integrations', 'team', 'quality', 'about'];
+  const routes = ['diagnoses', 'alerts', 'logs', 'services', 'integrations', 'quality', 'about'];
   for (const view of routes) {
     context.navigate(view);
     assert.equal(pages['view-' + view].hidden, false);
@@ -145,6 +145,20 @@ test('overview prioritizes the first incomplete prerequisite over existing histo
   assert.equal(step({prometheus:true,methods:['baro']},null,false).view,'integrations','unavailable metadata is not treated as disconnected monitoring');
 });
 
+
+test('Home shows responders a first diagnosis action only once setup is ready', () => {
+  const controls={}, routes=[];
+  const context=vm.createContext({config:{prometheus:true,methods:[]},integration:{prometheus:{topology:'custom'}},topologyDirty:false,
+    jobs:[],sessionInfo:{user:{role:'responder'}},$:id=>controls[id]??={replaceChildren(){}},h(){},openForm:()=>routes.push('form')});
+  vm.runInContext(handler('  function nextWorkspaceStep(', '  let homeAlertsSequence'),context);
+  context.renderOverview();
+  assert.equal(controls['next-action-button'].disabled,true);
+  context.config.methods.push('baro');context.renderOverview();
+  assert.equal(controls['home-history'].hidden,true);
+  assert.equal(controls['next-action'].hidden,false);
+  assert.equal(controls['next-action-button'].disabled,false);
+  controls['next-action-button'].onclick();assert.deepEqual(routes,['form']);
+});
 
 test('invalid metric JSON opens optional settings and preserves the form', () => {
   const elements = new Map([
@@ -196,6 +210,10 @@ test('Alertmanager setup waits for authentication metadata and includes resolved
   vm.runInContext(handler('  function renderAlertConfiguration()', '  function renderAlerts('), context);
   assert.equal(context.renderAlertConfiguration(), false);
   assert.equal(element('copy-alert').disabled, true);
+  context.alertsReceiver = {service_token_required:true,service_token_configured:false};
+  assert.equal(context.renderAlertConfiguration(), false);
+  assert.match(element('alerts-config-error').textContent, /CORCA_API_TOKEN/);
+  assert.equal(element('alert-snippet').textContent, '');
   context.alertsReceiver = {requires_auth:true};
   assert.equal(context.renderAlertConfiguration(), true);
   assert.match(element('alert-snippet').textContent, /https:\/\/corca.example.com\/v1\/alerts/);
@@ -216,16 +234,19 @@ test('Alerts prioritizes firing events and keeps setup out of the main workflow'
   };
   element('alerts-filter').value = 'firing';
   const context = vm.createContext({alertsReceiver:null, $:element,
-    h:(tag,attrs,...children)=>({tag,attrs,children}), document:{querySelectorAll:()=>[]}, fmtTime:()=> 'today', fmtClock:()=> '12:00', renderAlertConfiguration() {},
+    h:(tag,attrs,...children)=>({tag,attrs,children}), document:{querySelectorAll:()=>[]}, fmtTime:value=>value===121?'resolution time':'today', fmtClock:()=> '12:00', renderAlertConfiguration() {},
   });
   vm.runInContext(handler('  function renderAlerts(', '  function applyAlertResult('), context);
   const data = {delivery:{last_external_at:null,firing:0,resolved:0},alerts:[],matching:0,diagnoses_ready:false};
   context.renderAlerts(data);
   assert.equal(element('alerts-receiver-title').textContent, 'Connect your alerts');
   assert.equal(element('alerts-delivery-state').textContent, 'Awaiting first alert');
-  assert.match(element('alerts-receiver-detail').textContent, /separate connections/);
+  assert.match(element('alerts-receiver-detail').textContent, /CoRCA receiver in Alertmanager/);
   assert.equal(element('alerts-diagnosis-setup').hidden, true);
-  assert.equal(element('alerts-list-controls').hidden, true);
+  element('alerts-filter').value = 'resolved';
+  context.renderAlerts(data);
+  assert.match(JSON.stringify(element('alerts-feed').children), /No resolved alerts have been received/);
+  element('alerts-filter').value = 'firing';
   data.delivery = {last_external_at:1,firing:1,resolved:2};
   context.renderAlerts(data);
   assert.equal(element('alerts-receiver-title').textContent, '1 firing alert');
@@ -235,13 +256,21 @@ test('Alerts prioritizes firing events and keeps setup out of the main workflow'
   context.renderAlerts(data);
   assert.equal(element('alerts-receiver-title').textContent, 'No firing alerts');
   assert.equal(element('alerts-diagnosis-setup').hidden, true);
-  assert.match(JSON.stringify(element('alerts-feed').children), /Choose All alerts/);
+  assert.match(JSON.stringify(element('alerts-feed').children), /Open Past alerts/);
   element('alerts-search').value = 'missing';context.renderAlerts(data);
   assert.match(JSON.stringify(element('alerts-feed').children), /No alerts match your search/);
+  element('alerts-search').value = '';
+  element('alerts-filter').value = 'resolved';
   data.alerts=[{name:'Missing end time',service:'cart',severity:'info',status:'resolved',starts_at:1,ends_at:null}];
   context.renderAlerts(data);
+  assert.match(JSON.stringify(element('alerts-feed').children), /Resolved at/);
   assert.match(JSON.stringify(element('alerts-feed').children), /Not reported/);
   assert.doesNotMatch(JSON.stringify(element('alerts-feed').children), /Since 12:00/);
+  data.alerts[0].ends_at=121;
+  context.renderAlerts(data);
+  assert.match(JSON.stringify(element('alerts-feed').children), /resolution time/);
+  assert.match(JSON.stringify(element('alerts-feed').children), /2 min/);
+  element('alerts-filter').value = 'firing';
   data.alerts[0].status='firing';context.renderAlerts(data);
   assert.match(JSON.stringify(element('alerts-feed').children), /Since 12:00/);
 });
@@ -262,30 +291,30 @@ test('empty evaluations distinguish diagnosis results from published quality evi
   assert.deepEqual(routes,['diagnoses']);
 });
 
-test('Quality charts keep score scales, missing evidence, and check counts distinct', () => {
+test('evaluation table keeps score scales, sample counts and missing evidence distinct', () => {
   function h(tag, props, ...children) {
     return {tag, props:props || {}, children:children.flat().filter(child=>child!=null && child!==false),
       append(...more) { this.children.push(...more); }};
   }
   const context=vm.createContext({h,qualityMetricNames:{complete_exact_match:'Complete cause match',healthy_false_positive:'Healthy false alarms',mean_f1:'F1',unavailable_rate:'Unavailable'}});
   vm.runInContext(handler('  function formatQualityMetric(', '  async function loadQuality('),context);
-  const chart=context.renderQualityCharts({case_count:188,metrics:[
+  const metrics=[
     {name:'complete_exact_match',value:.8,samples:10},{name:'healthy_false_positive',value:0,samples:5},
     {name:'mean_f1',value:.75,samples:10},{name:'unavailable_rate',value:null,samples:0},
-    {name:'response_seconds',value:2.5,samples:10}],gates:[{status:'pass'},{status:'pass'},{status:'fail'},{status:'not_run'}]});
+    {name:'response_seconds',value:2.5,samples:10}];
+  const table=context.qualityMeasurements(metrics);
   function nodes(node) { return typeof node==='object' && node ? [node,...node.children.flatMap(nodes)] : []; }
-  const all=nodes(chart);
-  assert.equal(all.filter(node=>node.props.class==='quality-track').length,3,'missing measurements and seconds are not plotted as rates');
-  assert.deepEqual(all.filter(node=>node.props.class==='quality-fill').map(node=>node.props.style),['width:80%','width:0%','width:75%']);
-  const donut=all.find(node=>node.props.class==='quality-donut');
+  const all=nodes(table);
+  assert.deepEqual(all.filter(n=>n.tag==='td').map(n=>n.children[0]),['80.0%','10','0.0%','5','0.750','10','Not measured','0','2.50 s','10']);
+  assert.equal(all.filter(n=>n.props.scope==='row').length,5);
+  const charts=nodes(context.renderQualityCharts({metrics,gates:[{status:'pass'},{status:'pass'},{status:'fail'},{status:'not_run'}]}));
+  assert.deepEqual(charts.filter(n=>n.props.class==='quality-fill').map(n=>n.props.style),['width:80%','width:0%','width:75%']);
+  const donut=charts.find(n=>n.props.class==='quality-donut');
   assert.match(donut.props['aria-label'],/4 declared checks: 2 passed, 1 failed, 1 not run/);
   assert.match(donut.props.style,/50%.*75%.*100%/);
-  assert.equal(context.formatQualityMetric({name:'mean_f1',value:.75}),'0.750');
-  assert.equal(context.formatQualityMetric({name:'response_seconds',value:2.5}),'2.50 s');
-  assert.equal(context.formatQualityMetric({name:'mean_f1',value:null}),'Not measured');
-  const missing=context.renderQualityCharts({metrics:[{name:'mean_f1',value:null,samples:0}],gates:[]});
-  assert.equal(nodes(missing).filter(node=>['quality-track','quality-donut'].includes(node.props.class)).length,0);
-  assert.match(JSON.stringify(missing),/No acceptance checks declared/);
+  const sparse=context.renderQualityCharts({metrics:[{name:'mean_f1',value:0,samples:1}],gates:[{status:'fail'}]});
+  assert.equal(nodes(sparse).filter(n=>n.props.role==='img').length,0);
+  assert.match(JSON.stringify(sparse),/0\.000/);assert.match(JSON.stringify(sparse),/Failed: 1/);
 });
 
 test('alert polling buffers changes, honors pause, and applies explicit refreshes', async () => {
@@ -484,7 +513,7 @@ test('review queue pagination stays visible and detection metrics have a direct 
   button('Detection metrics').props.onclick();
   let detection=nodes(host).find(n=>n.tag==='details'&&n.children.some(c=>c?.tag==='summary'&&c.children.includes('Cause-set F1, anomaly detection & false alarms')));
   assert.equal(detection.open,true);assert.equal(detection.scrolled,true);
-  assert.match(JSON.stringify(detection),/No confirmed outcomes yet/);
+  assert.match(JSON.stringify(detection),/No confirmed outcomes/);
   button('Review incidents').props.onclick();
   await button('Earlier unconfirmed diagnoses').props.onclick();
   const tools=nodes(host).find(n=>n.props.class==='ref-eval-evidence');
@@ -494,18 +523,49 @@ test('review queue pagination stays visible and detection metrics have a direct 
 });
 
 test('evaluation refresh retains loaded history and requests only diagnosis reports',async()=>{
-  function h(tag,props={},...children){return {tag,props,children,append(...items){this.children.push(...items);}};}
-  const list={replaceChildren(){},append(){}},requests=[];
-  const report=id=>({id,kind:'diagnosis',cases:[{case_id:'one'}],name:'run '+id,metrics:[],gates:[],limitations:[],evidence_kind:'synthetic',case_count:1,completed_at:'2026-11-01T00:00:00Z'});
-  let reply={runs:[report(1)],next_before:20};
-  const context=vm.createContext({h,$:id=>id==='quality-runs'?list:{},loadOutcomeEvaluations(){},qualityCaseReports:[],qualityBefore:null,qualitySequence:0,updateOutcomeDashboard:null,
-    api:async path=>{requests.push(path);return reply;},renderQualityCharts:()=>h('div'),qualityMetricNames:{},fmtTime:String,renderQualityEmpty:()=>h('div')});
+  function h(tag,props={},...children){return {tag,props,children,hidden:!!props.hidden,append(...items){this.children.push(...items);}};}
+  const list=reviewNode('div'),controls={},requests=[],outcomePages=[];
+  const report=id=>({id,kind:'diagnosis',cases:[{case_id:'one'}],name:'run '+id,dataset_id:'fixed',scope:'Shared benchmark',metrics:[],gates:[],limitations:[],evidence_kind:'synthetic',case_count:1,completed_at:'2026-11-01T00:00:00Z'});
+  const rows=()=>list.children[0].children[0].children.filter(node=>node.tag==='tbody').flatMap(group=>group.children);
+  let reply={runs:[report(20)],next_before:20};
+  const context=vm.createContext({h,$:id=>id==='quality-runs'?list:controls[id]??={},loadOutcomeEvaluations:before=>outcomePages.push(before),qualityReviewState:{before:9},qualityCaseReports:[],qualityBefore:null,qualitySequence:0,updateOutcomeDashboard:null,
+    api:async path=>{requests.push(path);if(reply instanceof Error)throw reply;return reply;},renderQualityCharts:()=>h('div'),qualityMeasurements:()=>h('table'),fmtTime:String,renderQualityEmpty:()=>h('div'),CoRCAVisuals:{runLabel:run=>run.name}});
   vm.runInContext(handler('  async function loadQuality(', '  $("quality-refresh")'),context);
   await context.loadQuality();
-  reply={runs:[report(2)],next_before:null};await context.loadQuality(true);
-  assert.deepEqual(Array.from(context.qualityCaseReports,r=>r.id),['published:2','published:1']);
-  assert.deepEqual(requests,['/v1/evaluations?kind=diagnosis','/v1/evaluations?kind=diagnosis&before=20']);
+  reply=new Error('History offline');await context.loadQualityReports(true);
+  assert.equal(context.qualityBefore,20);assert.equal(list.children.length,1);assert.equal(controls['quality-older'].disabled,false);
+  reply={runs:[report(2)],next_before:null};await context.loadQualityReports(true);
+  assert.deepEqual(Array.from(context.qualityCaseReports,r=>r.id),['published:2','published:20']);
+  assert.deepEqual(requests,['/v1/evaluations?kind=diagnosis','/v1/evaluations?kind=diagnosis&before=20','/v1/evaluations?kind=diagnosis&before=20']);
+  const earlier=rows().find(row=>row.props.id==='evaluation-report-2');
+  assert.equal(earlier.hidden,true);earlier.hidden=false;
+  reply={runs:[report(21),report(20)],next_before:20};await context.loadQuality();
+  assert.deepEqual(outcomePages,[9,9]);assert.equal(rows().filter(row=>row.props.class==='quality-history-run').length,3);
+  assert.equal(rows().at(-1),earlier);assert.equal(earlier.hidden,false);
+  assert.equal(controls['quality-older'].hidden,true);
+  reply=new Error('Reports unavailable');await context.loadQuality();
+  assert.equal(controls['quality-error'].textContent,reply.message);assert.equal(rows().at(-1),earlier);
   assert.doesNotMatch(html,/quality-tab-help|quality-tab-release|id="quality-kind"/);
+});
+
+test('failed outcomes leave published cases navigable without waiting for diagnosis polling',async()=>{
+  const host=reviewNode('section'),calls=[];let dashboard,finish;
+  const context=vm.createContext({h:reviewNode,$:()=>host,outcomeSequence:0,qualityCaseReports:[],qualityDashboardState:{},qualityReviewState:{before:null},updateOutcomeDashboard:null,
+    api:async()=>{throw new Error('Reviews offline');},CoRCAVisuals:{evaluations:args=>dashboard=args},select:(...args)=>calls.push(args),refresh:()=>new Promise(resolve=>finish=resolve)});
+  vm.runInContext(handler('  async function loadOutcomeEvaluations(', '  function renderQualityEmpty('),context);
+  await context.loadOutcomeEvaluations(42);
+  context.qualityCaseReports.push({id:'published:3'});context.updateOutcomeDashboard();
+  assert.equal(dashboard.host,host.firstElementChild);assert.equal(dashboard.runs[0].id,'published:3');assert.match(JSON.stringify(host),/Reviews offline/);
+  dashboard.openDiagnosis('case-id');assert.deepEqual(calls,[['case-id',true]]);finish();
+});
+
+test('publishing refreshes reports without disturbing outcome review or a newly chosen file',async()=>{
+  const controls={},file={size:30,text:async()=>'{"kind":"diagnosis"}'},replacement={size:32};let refreshes=0;
+  const context=vm.createContext({$:id=>controls[id]??=reviewNode('div'),busy(){},api:async(path,opts)=>{
+    assert.equal(path,'/v1/evaluations');assert.equal(opts.method,'POST');controls['quality-file'].files=[replacement];controls['quality-file'].value='replacement.json';return {duplicate:false};},loadQualityReports:async()=>refreshes++});
+  vm.runInContext(handler('  $("quality-upload-form").addEventListener', '  /* ---------- individual access'),context);
+  controls['quality-file']={files:[file]};await controls['quality-upload-form'].events.submit({preventDefault(){}});
+  assert.equal(refreshes,1);assert.equal(controls['quality-file'].value,'replacement.json');assert.match(controls['quality-published'].textContent,/Summary published/);
 });
 
 test('customer evaluation upload rejects non-diagnosis reports before publication',async()=>{

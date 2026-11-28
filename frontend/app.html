@@ -48,8 +48,7 @@ header.top .in { height:64px; display:flex; align-items:center; gap:24px; paddin
 .nav-icon svg,.help-launch svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .nav-sub { display:none; margin:7px 0 8px 23px; padding-left:9px; border-left:1px solid var(--line); }
 .nav-sub a { min-height:40px; padding:7px 12px; font-size:13px; }
-body:has(#view-overview:not([hidden]),#view-alerts:not([hidden]),#view-diagnoses:not([hidden]),#view-logs:not([hidden])) .work-sub,
-body:has(#view-integrations:not([hidden]),#view-team:not([hidden])) .settings-sub { display:grid; gap:3px; }
+body:has(#view-overview:not([hidden]),#view-alerts:not([hidden]),#view-diagnoses:not([hidden]),#view-logs:not([hidden])) .work-sub { display:grid; gap:3px; }
 .sidebar .nav-footer { margin-top:auto; padding-top:20px; border-top:1px solid var(--line); }
 .rail-note { color:var(--ink-2); font-size:11px; padding:0 14px; margin:8px 0 0; }
 .workspace-content { min-width:0; width:100%; max-width:1700px; margin:0 auto; padding:28px 32px 64px; overflow-wrap:anywhere; }
@@ -124,7 +123,6 @@ label.field { display:block; font-size:13px; font-weight:500; margin:0 0 7px; }
 pre.snippet,details.raw pre { background:var(--nav); border:1px solid var(--line); border-radius:8px; padding:16px; overflow:auto; font:12px/1.7 "Google Sans Code",ui-monospace,monospace; }
 details.raw pre { max-height:360px; }
 details.more > summary,details.raw > summary,.technical-details > summary,.quality-data > summary { cursor:pointer; color:var(--ink-2); font-size:13px; min-height:40px; padding:8px 0; }
-#view-integrations details.more > summary,#view-logs details.more > summary { display:list-item; }
 .console { display:block; }
 .listhead { margin-bottom:14px; }
 form.new { display:grid; gap:20px; margin-bottom:28px; padding:24px; }
@@ -215,9 +213,6 @@ dl.facts dd { margin:0; overflow-wrap:anywhere; font-variant-numeric:tabular-num
 .account-panel { max-width:460px; margin:60px auto; padding:0 20px; }
 .account-panel h1 { margin:0 0 8px; font-size:26px; letter-spacing:-.035em; }
 .account-panel label:not(:first-child) { margin-top:16px; }
-#team-users .actions { flex-wrap:wrap; }
-#team-users select { width:auto; }
-#team-audit p { overflow-wrap:anywhere; }
 #help-chat { display:grid; gap:16px; margin:24px 0; max-height:min(60vh,600px); overflow-y:auto; overscroll-behavior:contain; }
 .help-message { padding:18px 20px; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; }
 .help-message[data-role="user"] { background:var(--quiet); border-color:transparent; margin-left:min(10%,48px); }
@@ -262,13 +257,6 @@ body[data-input="keyboard"] *,body[data-input="keyboard"] *::before,body[data-in
 #sign-out { font-size:11px; min-height:32px; padding:0; }
 .home-status { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; font-size:13px; color:#444746; margin-top:10px; }
 .status-dot { width:8px; height:8px; display:inline-block; border-radius:50%; background:var(--root); margin-right:6px; }
-.attention-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; margin:14px 0 32px; }
-
-.attention-grid h2 { font-size:16px; margin:0 0 10px; }
-.attention-grid p { font-size:14px; margin:0 0 14px; }
-.attention-grid .card { display:flex; flex-direction:column; align-items:flex-start; min-height:185px; }
-.attention-grid .card .actions,.attention-grid .next-action > .btn { margin-top:auto; }
-.attention-grid .alert-attention { border-color:#f5b8b3; }
 .link-button { border:0; background:transparent; color:var(--root); text-decoration:underline; text-underline-offset:3px; font:inherit; font-size:14px; cursor:pointer; padding:0; min-height:32px; text-align:left; }
 .home-columns { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(230px,1fr); gap:24px; align-items:start; }
 .home-history { padding:0; overflow:hidden; }
@@ -284,11 +272,10 @@ body[data-input="keyboard"] *,body[data-input="keyboard"] *::before,body[data-in
 .setup-list .pending { color:var(--ink-2); }
 #recent-jobs .empty { border:0; padding:36px; }
 .context-tabs.setup-tabs { display:none; gap:8px; margin:0 0 28px; border-bottom:1px solid var(--line); }
-body:has(#view-integrations:not([hidden]),#view-services:not([hidden]),#view-team:not([hidden])) .setup-tabs { display:flex; flex-wrap:wrap; }
+body:has(#view-integrations:not([hidden]),#view-services:not([hidden])) .setup-tabs { display:flex; flex-wrap:wrap; }
 .context-tabs a { padding:12px 16px; text-decoration:none; color:var(--ink-2); min-height:44px; font-size:14px; border-bottom:3px solid transparent; }
 .context-tabs a[aria-current=page] { color:var(--root); border-color:var(--root); font-weight:500; }
 .diagnosis-form-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
-.form-intro { margin:0; color:var(--ink-2); font-size:14px; }
 .method-description { color:var(--ink-2); font-size:12px; margin-top:4px; }
 .formfoot { justify-content:flex-start; border-top:1px solid var(--quiet); padding-top:18px; align-items:center; }
 .history-card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:0; overflow:hidden; }
@@ -404,8 +391,7 @@ body:has(#help-drawer[open]) { overflow:hidden; }
  .pagehead { gap:16px; margin-bottom:24px; }
  .pagehead h1 { font-size:26px; }
  .pagehead p { font-size:14px; }
- .attention-grid,.home-aside,.quality-kpis { grid-template-columns:minmax(0,1fr); }
- .attention-grid > :last-child:nth-child(3) { grid-column:auto; }
+ .home-aside,.quality-kpis { grid-template-columns:minmax(0,1fr); }
  .card,.detail,form.new { padding:20px; border-radius:16px; }
  .next-action { align-items:flex-start; }
  .form-grid,.two { grid-template-columns:minmax(0,1fr); }
@@ -523,16 +509,16 @@ progress.setup-progress::-moz-progress-bar { background:var(--root); border-radi
     <div class="nav-label">Product</div>
     <a href="/app?view=about" data-view="about"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg></span>About CoRCA</a>
   </nav><div class="account-footer"><span class="account-avatar" aria-hidden="true">C</span><div><p id="account-name">Shared workspace</p><button class="btn quiet" id="sign-out" type="button" hidden>Sign out</button></div></div></aside>
-  <main class="workspace-content" id="workspace-content" tabindex="-1"><p id="workspace-status" class="error" role="status"></p><nav class="context-tabs setup-tabs" aria-label="Settings"><a href="/app?view=integrations" data-view="integrations">Connect & verify</a><a href="/app?view=services" data-view="services">Services & sensitivity</a><a href="/app?view=team" data-view="team">Team & access</a></nav>
+  <main class="workspace-content" id="workspace-content" tabindex="-1"><p id="workspace-status" class="error" role="status"></p><nav class="context-tabs setup-tabs" aria-label="Settings"><a href="/app?view=integrations" data-view="integrations">Connect & verify</a><a href="/app?view=services" data-view="services">Services & sensitivity</a></nav>
     <section id="view-overview" class="page" aria-labelledby="overview-title">
- <div class="pagehead"><div><h1 id="overview-title">Home</h1><div class="home-status" id="home-status">Loading workspace…</div></div><div class="actions"><button class="btn" data-view="logs">Analyze a log file</button><button class="btn primary" id="overview-new" data-action="diagnose">＋ Start a diagnosis</button></div></div>
- <h2 id="home-activity-title" class="section-title" style="font-size:18px">Workspace activity</h2>
- <div class="attention-grid" id="home-attention"><section class="card next-action" id="next-action" aria-labelledby="next-action-title"><div><h2 id="next-action-title">Loading workspace…</h2><p id="next-action-description"></p></div><button class="btn primary" id="next-action-button" type="button" disabled>Continue</button></section><div id="home-alert-attention" class="card" hidden></div><div id="home-diagnosis-attention" class="card" hidden></div></div>
- <div class="home-columns"><section class="card home-history"><div class="section-title"><h2>Recent diagnoses</h2><button class="link-button" data-view="diagnoses">All diagnoses</button></div><div id="recent-jobs"></div></section><aside class="home-aside"><section class="card" id="home-sources"><h2>Data sources</h2><p>Loading connection status…</p></section><section class="card" id="home-setup"><h2>Setup</h2></section></aside></div>
+ <div class="pagehead"><h1 id="overview-title">Home</h1></div>
+ <section class="card next-action" id="next-action" aria-labelledby="next-action-title"><div><h2 id="next-action-title">Loading workspace…</h2><p id="next-action-description"></p></div><button class="btn primary" id="next-action-button" type="button" disabled>Continue</button></section>
+ <section class="card home-history" id="home-history" hidden><div class="section-title"><h2>Recent diagnoses</h2><button class="link-button" data-view="diagnoses">All diagnoses</button></div><div id="recent-jobs"></div></section>
+ <details class="card setup-section"><summary>Connection details</summary><div class="home-status" id="home-status"></div><p class="hint" id="home-alert-status">Checking alert delivery…</p><button class="link-button" data-view="integrations">Manage connection</button></details>
  </section>
     <section id="view-diagnoses" class="page" hidden aria-labelledby="diagnoses-title"><div id="console" class="console"><div class="banner" id="banner" role="status" hidden><span id="banner-text"></span></div><div id="diagnosis-index"><div class="pagehead"><h1 id="diagnoses-title" tabindex="-1">Diagnoses</h1><div class="actions"><button class="btn" id="import-open" type="button">Import telemetry</button><button class="btn quiet" id="refresh-btn">Refresh</button></div></div><section class="card" id="diagnosis-setup" aria-labelledby="diagnosis-setup-title" hidden><h2 id="diagnosis-setup-title">Set up your first investigation</h2><p id="diagnosis-setup-description"></p><div class="actions"><button class="btn primary" type="button" id="diagnosis-setup-action"></button><button class="btn" type="button" data-view="guide">Read workspace guide</button></div></section>
     <form class="new" id="new-form" hidden novalidate>
-      <div><h2>Start a diagnosis</h2><p class="form-intro">Tell CoRCA when the problem began. It compares service metrics before and after that time.</p></div><div class="diagnosis-form-grid">
+      <div><h2>Start a diagnosis</h2></div><div class="diagnosis-form-grid">
       <div>
         <label class="field" for="started">Incident start · your local time</label>
         <input id="started" type="datetime-local" step="60" required>
@@ -542,7 +528,7 @@ progress.setup-progress::-moz-progress-bar { background:var(--root); border-radi
           <button type="button" data-ago="15">15 min ago</button>
           <button type="button" data-ago="60">1 hour ago</button>
         </div>
-        <p class="hint">Choose the earliest known symptom.</p>
+        <p class="hint">Use the earliest known symptom.</p>
       </div>
       <fieldset style="border:0;padding:0;margin:0" id="method-field">
         <legend class="field" style="padding:0;margin-bottom:6px;font-weight:500;font-size:15px">Ranking method</legend>
@@ -558,94 +544,157 @@ progress.setup-progress::-moz-progress-bar { background:var(--root); border-radi
       <p class="error" id="new-error" role="alert"></p>
       <div class="formfoot">
         <button class="btn quiet" type="button" id="cancel-new">Cancel</button>
-        <button class="btn primary" type="submit" id="start-btn">Run diagnosis</button><span class="hint">You can leave this page. Results appear in history when ready.</span>
+        <button class="btn primary" type="submit" id="start-btn">Run diagnosis</button>
       </div>
     </form><section class="history-card"><div class="listhead"><h2 id="list-title">History</h2><button class="btn primary" id="new-btn" type="button" aria-expanded="false" aria-controls="new-form">Start a diagnosis</button></div><div class="filters"><label class="sr" for="job-search">Search diagnoses</label><input type="search" id="job-search" placeholder="Search service, method, or diagnosis ID"><label class="sr" for="job-status">Filter by status</label><select id="job-status"><option value="all">All statuses</option><option value="active">In progress</option><option value="done">Completed</option><option value="attention">Needs attention</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></div><div id="list" aria-live="polite"></div></section></div><section class="detail" id="detail" hidden tabindex="-1" aria-label="Diagnosis findings"></section></div></section>
     <dialog id="import-dialog" class="ref-review-dialog" aria-labelledby="import-title">
       <form id="import-form" novalidate>
         <div class="ref-card-head"><h2 id="import-title">Import an investigation</h2><button type="button" class="btn" id="import-close" aria-label="Close telemetry import">×</button></div>
-        <p>Combine a metric window with OpenTelemetry logs and traces. Observed trace relationships update this investigation's service map.</p>
         <label class="field" for="import-environment">Environment</label><input id="import-environment" maxlength="100" placeholder="For example, boutique-staging" required>
         <label class="field" for="import-metrics">Metrics window · JSON</label><input id="import-metrics" type="file" accept=".json,application/json" required>
-        <p class="hint">Include columns, rows, and inject_time in Unix seconds. Include edges if no traces are supplied; [] confirms independent services. You can also upload a bundle with incident, logs, and traces. A separate log or trace file replaces that stream in the bundle.</p>
+        <p class="hint">Provide columns, rows, and inject_time in Unix seconds. Without traces, include edges ([] for independent services). Separate files override logs or traces in a bundle.</p>
         <label class="field" for="import-traces">Traces · OTLP JSON or JSONL (optional)</label><input id="import-traces" type="file" accept=".json,.jsonl,.ndjson">
         <label class="field" for="import-logs">Logs · OTLP JSON or JSONL (optional)</label><input id="import-logs" type="file" accept=".json,.jsonl,.ndjson">
         <div class="two"><div><label class="field" for="import-method">Localizer</label><select id="import-method"><option value="baro">BARO</option><option value="circa">CIRCA adapter</option></select></div><div><label class="field" for="import-tau">Combined-evidence sensitivity</label><input id="import-tau" type="number" min="0.1" max="1000" step="any" value="6"></div></div>
-        <p class="hint">Up to 4 MiB combined. Sensitivity is manual; metric-only calibration does not automatically apply. Only aligned numeric evidence is saved, not raw log bodies or spans.</p>
+        <p class="hint">Up to 4 MiB. Set sensitivity manually. Only numeric evidence is saved.</p>
         <p id="import-error" class="error" role="alert"></p><div class="actions"><button class="btn primary" id="import-submit" type="submit">Import &amp; diagnose</button></div>
       </form>
     </dialog>
     <section id="view-alerts" class="page" hidden aria-labelledby="alerts-title">
-      <div class="pagehead"><div><h1 id="alerts-title">Alerts</h1><p>Updates received from Alertmanager. Rules, routing, and silences stay in Alertmanager.</p></div><button class="btn" type="button" data-setup="alert-setup" id="alerts-connect">Connect alerts</button></div>
+      <div class="pagehead"><div><h1 id="alerts-title">Alerts</h1></div><button class="btn" type="button" data-setup="alert-setup" id="alerts-connect">Connect alerts</button></div>
       <section class="card"><div class="integration-title"><h2 id="alerts-receiver-title">Checking alerts…</h2><span id="alerts-delivery-state" class="chip tone-muted">Checking connection</span></div><p id="alerts-receiver-detail"></p><button class="btn" type="button" id="alerts-diagnosis-setup" data-admin hidden>Enable automatic diagnoses</button></section>
       <p id="alerts-error" class="error" role="alert"></p>
-      <div class="alerts-controls-row"><div id="alerts-list-controls" class="alert-toolbar"><div class="filter-tabs" role="group" aria-label="Alert status"><button type="button" data-alert-status="all" aria-pressed="false">All</button><button type="button" data-alert-status="firing" aria-pressed="true">Firing</button><button type="button" data-alert-status="resolved" aria-pressed="false">Resolved</button></div><label class="sr" for="alerts-search">Search alerts</label><input id="alerts-search" type="search" maxlength="128" placeholder="Search alert or service"><label class="sr" for="alerts-filter">Alert status</label><select id="alerts-filter"><option value="firing" selected>Firing</option><option value="all">All alerts</option><option value="resolved">Resolved</option></select></div><div class="alert-live"><span id="alerts-poll-state">Checking updates…</span><button class="btn" type="button" id="alerts-pause" aria-pressed="false">Pause updates</button></div></div>
+      <div class="alerts-controls-row"><div class="alert-toolbar"><div class="filter-tabs" role="group" aria-label="Alert status"><button type="button" data-alert-status="firing" aria-pressed="true">Firing</button><button type="button" data-alert-status="resolved" aria-pressed="false">Past alerts</button><button type="button" data-alert-status="all" aria-pressed="false">All alerts</button></div><label class="sr" for="alerts-search">Search alerts</label><input id="alerts-search" type="search" maxlength="128" placeholder="Search alert or service"><label class="sr" for="alerts-filter">Alert status</label><select id="alerts-filter"><option value="firing" selected>Firing</option><option value="all">All alerts</option><option value="resolved">Past alerts</option></select></div><div class="alert-live"><span id="alerts-poll-state">Checking updates…</span><button class="btn" type="button" id="alerts-pause" aria-pressed="false">Pause updates</button></div></div>
       <div class="pending-updates"><button class="btn" id="alerts-apply" type="button" hidden>New updates · Show</button></div><div id="alerts-feed"></div><div class="actions"><p id="alerts-live-status" class="inline-note"></p><button class="btn quiet" type="button" id="alerts-refresh">Refresh</button></div>
-      <details class="card setup-section" id="alert-setup"><summary>Connection settings</summary><div class="setup-body">
-        <p>Connect Alertmanager once. New alerts and resolved updates will appear here automatically.</p>
-        <label class="field" for="alerts-base-url">1. CoRCA address</label><input id="alerts-base-url" type="url" placeholder="https://corca.example.com"><p class="hint">Use an address reachable from Alertmanager. Change localhost if it runs on another host.</p>
-        <p><strong>2. Add this receiver in Alertmanager</strong></p><pre class="snippet" id="alert-snippet"></pre><p class="error" id="alerts-config-error" role="alert"></p><button class="btn primary" type="button" id="copy-alert">Copy configuration</button><p class="hint" id="alerts-auth-help"></p>
-        <p><strong>3. Route alerts to <code>corca</code></strong><br>Send a firing alert from Alertmanager to confirm the connection.</p>
-        <details class="more"><summary>Troubleshooting and advanced details</summary><p class="hint">Alert rules, routing, and silences are managed in Alertmanager. CoRCA shows the last reported state of each alert.</p><p><a href="https://prometheus.io/docs/alerting/latest/configuration/#webhook_config" target="_blank" rel="noopener">Alertmanager setup reference ↗</a></p><span id="alert-status" class="chip tone-muted">Checking setup</span><p id="alert-facts" class="inline-note"></p><button class="btn" type="button" id="alerts-local-test" data-admin>Test CoRCA receiver</button><p class="hint">Checks CoRCA only. A real alert is needed to confirm delivery from Alertmanager.</p><p id="alerts-test-result" class="inline-note" role="status"></p></details>
-      </div></details>
+      <details class="card setup-section" id="alert-setup">
+        <summary>Connection settings</summary>
+        <div class="setup-body setup-flow">
+          <ol class="setup-steps">
+            <li>
+              <label class="field" for="alerts-base-url">CoRCA address</label>
+              <input id="alerts-base-url" type="url" placeholder="https://corca.example.com" aria-describedby="alerts-address-help">
+              <p class="hint" id="alerts-address-help">Use an address reachable from Alertmanager.</p>
+            </li>
+            <li>
+              <h3>Add the receiver</h3>
+              <p>Copy the receiver and add it to your Alertmanager configuration.</p>
+              <p class="error" id="alerts-config-error" role="alert"></p>
+              <button class="btn primary" type="button" id="copy-alert" disabled>Copy receiver</button>
+              <p class="hint" id="alerts-auth-help"></p>
+              <details class="more"><summary>Preview receiver YAML</summary><pre class="snippet" id="alert-snippet"></pre></details>
+            </li>
+            <li>
+              <h3>Verify delivery</h3>
+              <p>Route alerts to <code>corca</code> and send a firing alert.</p>
+            </li>
+          </ol>
+          <details class="more setup-extra">
+            <summary>Receiver diagnostics</summary>
+            <span id="alert-status" class="chip tone-muted">Checking setup</span>
+            <p id="alert-facts" class="inline-note"></p>
+            <div class="actions">
+              <button class="btn" type="button" id="alerts-local-test" data-admin>Test CoRCA receiver</button>
+              <a class="btn quiet" href="https://prometheus.io/docs/alerting/latest/configuration/#webhook_config" target="_blank" rel="noopener">Alertmanager guide ↗</a>
+            </div>
+            <p id="alerts-test-result" class="inline-note" role="status"></p>
+          </details>
+        </div>
+      </details>
     </section>
     <section id="view-logs" class="page" hidden aria-labelledby="logs-title">
-      <div class="pagehead"><div><h1 id="logs-title" tabindex="-1">Log analysis</h1><p>Upload a log file to find recurring errors and review when they occurred.</p></div></div>
-      <details id="logs-options" open><summary>File &amp; analysis options</summary><form class="card" id="logs-form"><label class="field" for="logs-file">Log file</label><input id="logs-file" type="file" accept=".log,.txt,.jsonl,.ndjson" required aria-describedby="logs-file-help"><p class="hint" id="logs-file-help">UTF-8 text or JSON lines · up to 2 MB. Uploads and reports are not stored on the server.</p>
-      <details class="more"><summary>Incident context (optional)</summary><div class="form-grid setup-body"><div><label class="field" for="logs-start">Incident start</label><input id="logs-start" type="datetime-local" step="1"><p class="hint">Compare error counts before and after this time.</p></div><div><label class="field" for="logs-service">Service name</label><input id="logs-service" type="text" maxlength="128" placeholder="e.g. checkout"><p class="hint">Used for entries without a service name.</p></div></div></details>
-      <div class="actions"><button class="btn primary" id="logs-analyze" type="submit">Analyze logs</button></div><p class="error" id="logs-error" role="alert"></p><p id="logs-progress" class="inline-note" role="status"></p></form></details>
-      <section class="card setup-section" id="logs-report" hidden tabindex="-1" aria-labelledby="logs-report-title"><div class="integration-title"><h2 id="logs-report-title">Log findings</h2><div class="actions"><button class="btn" id="logs-replace" type="button">Replace file</button><button class="btn primary" id="logs-download" type="button">Download report</button></div></div><p id="logs-summary"></p><p class="hint">Not stored on the server. Download the report to keep it.</p><p class="hint">These are log observations, not a root-cause diagnosis. Timestamps without a timezone are read as UTC.</p><div id="logs-notes"></div><div id="logs-chart"></div><div class="log-columns"><div id="logs-patterns"></div><div id="logs-services"></div></div><div id="logs-comparison"></div><details class="more setup-section"><summary>Timeline</summary><p class="hint" id="logs-timeline-help"></p><div id="logs-timeline"></div></details></section>
+      <div class="pagehead"><div><h1 id="logs-title" tabindex="-1">Log analysis</h1></div></div>
+      <details id="logs-options" open><summary>File &amp; analysis options</summary><form class="card" id="logs-form"><div class="setup-flow"><label class="field" for="logs-file">Log file</label><input id="logs-file" type="file" accept=".log,.txt,.jsonl,.ndjson" required aria-describedby="logs-file-help"><p class="hint" id="logs-file-help">Text or JSON lines, up to 2 MB. Files and results are temporary.</p>
+      <details class="more setup-extra"><summary>Incident context</summary><div class="form-grid"><div><label class="field" for="logs-start">Incident start</label><input id="logs-start" type="datetime-local" step="1"><p class="hint">Compare errors before and after this time.</p></div><div><label class="field" for="logs-service">Default service</label><input id="logs-service" type="text" maxlength="128" placeholder="e.g. checkout"><p class="hint">Used when entries omit the service name.</p></div></div></details>
+      <div class="actions"><button class="btn primary" id="logs-analyze" type="submit">Analyze logs</button></div><p class="error" id="logs-error" role="alert"></p><p id="logs-progress" class="inline-note" role="status"></p></div></form></details>
+      <section class="card setup-section" id="logs-report" hidden tabindex="-1" aria-labelledby="logs-report-title"><div class="integration-title"><h2 id="logs-report-title">Log findings</h2><div class="actions"><button class="btn" id="logs-replace" type="button">Replace file</button><button class="btn primary" id="logs-download" type="button">Download report</button></div></div><p id="logs-summary"></p><p class="hint">Timestamps without a timezone are read as UTC.</p><div id="logs-notes"></div><div class="log-columns"><div id="logs-patterns"></div><div id="logs-services"></div></div><div id="logs-comparison"></div><details class="more setup-section"><summary>Timeline</summary><p class="hint" id="logs-timeline-help"></p><div id="logs-chart"></div><div id="logs-timeline"></div></details></section>
     </section>
-    <section id="view-services" class="page" hidden aria-labelledby="services-title"><div class="pagehead"><div><h1 id="services-title">Services to investigate</h1><p>Choose the services to include in investigations.</p></div><button class="btn primary" id="discover-services">Discover services</button></div><p id="discovery-status" role="status" class="inline-note"></p><ol class="setup-stepper" id="setup-service-steps" aria-label="Setup progress"></ol>
-      <div class="card" id="services-empty"><h2>One connection. Multiple services.</h2><p>Save a telemetry source in Settings → Connections, then discover the services returned by its queries. Discovery reads metrics and does not install software.</p><button class="btn" type="button">Connect telemetry</button></div>
+    <section id="view-services" class="page" hidden aria-labelledby="services-title"><div class="pagehead"><div><h1 id="services-title">Services to investigate</h1><p></p></div><button class="btn primary" id="discover-services">Discover services</button></div><p id="discovery-status" role="status" class="inline-note"></p><ol class="setup-stepper" id="setup-service-steps" aria-label="Setup progress"></ol>
+      <div class="card" id="services-empty"><h2>No services discovered</h2><p>Connect a metrics provider, then discover services.</p><button class="btn" type="button">Connect telemetry</button></div>
       <div id="services-content" hidden><div class="notice" id="coverage-warning" hidden></div><div class="setup-service-columns"><div class="service-inventory-column"><section class="card service-selection"><div class="filters"><label class="sr" for="service-search">Search services</label><input id="service-search" type="text" placeholder="Search discovered services"><button class="btn" id="select-reporting" data-admin type="button">Select reporting services</button></div><div id="service-inventory"></div>
-</section><details class="card service-map-disclosure"><summary>View dependency map</summary><section class="service-map" id="service-map" aria-labelledby="service-map-title"><div class="integration-title"><div><h2 id="service-map-title">Explore service dependencies</h2></div><div class="map-picker"><label class="field" for="map-service">Focus service</label><select id="map-service"></select></div></div><p class="inline-note" id="map-status"></p><div id="map-graph" class="map-graph"></div><div class="map-footer"><p id="map-detail" class="hint" role="status"></p><button class="btn" id="map-show-service" type="button">Show in inventory</button></div></section></details></div><aside class="services-settings" data-admin>      <section class="card setup-section" id="dependency-setup" data-admin data-section tabindex="-1"><h2>Service dependencies</h2><p>Add the services each caller depends on.</p><div id="dependency-rows"></div><button class="btn" id="add-dependency" type="button">Add dependency</button><label class="check"><input type="checkbox" id="independent-services">These services are independent (no dependencies).</label><div class="actions"><button class="btn primary" id="save-topology" type="button">Save services & dependencies</button></div><p class="error" id="topology-error" role="alert"></p><p class="inline-note" id="topology-status" role="status"></p></section>
-      <section class="card setup-section" id="sensitivity-setup" data-admin data-section tabindex="-1"><h2>Investigation sensitivity</h2><p class="hint">Higher values return fewer suspects.</p><label class="field" for="sensitivity">Anomaly threshold</label><input id="sensitivity" type="number" min="0.1" max="1000" step="0.1" value="6" aria-describedby="sensitivity-help"><p class="hint" id="sensitivity-help">6 is a starting heuristic. Saving enables BARO and replaces loaded calibration.</p><div class="actions"><button class="btn primary" id="save-sensitivity" type="button">Save sensitivity & enable diagnoses</button><button class="btn" id="sensitivity-next" type="button" data-action="diagnose" hidden>Start a diagnosis →</button></div><p class="error" id="sensitivity-error" role="alert"></p><p class="inline-note" id="sensitivity-status" role="status"></p></section>
-      <details class="card setup-section" id="calibration-setup" data-admin><summary>Advanced: load existing calibration</summary><div class="setup-body"><p>Upload calibration fitted to this source, service scope, and dependencies.</p><label class="field" for="calibration-file">Calibration JSON file</label><input id="calibration-file" type="file" accept=".json,application/json"><label class="check"><input type="checkbox" id="calibration-confirm">This calibration was collected using the current telemetry and dependencies.</label><div class="actions"><button class="btn" id="load-calibration" type="button">Load calibration</button><button class="btn primary" data-action="diagnose">New diagnosis</button></div><p class="error" id="calibration-error" role="alert"></p><p class="inline-note" id="calibration-status" role="status"></p></div></details></aside></div></div>
+</section><details class="card service-map-disclosure"><summary>View dependency map</summary><section class="service-map" id="service-map" aria-labelledby="service-map-title"><div class="integration-title"><div><h2 id="service-map-title">Explore service dependencies</h2></div><div class="map-picker"><label class="field" for="map-service">Focus service</label><select id="map-service"></select></div></div><p class="inline-note" id="map-status"></p><div id="map-graph" class="map-graph"></div><div class="map-footer"><p id="map-detail" class="hint" role="status"></p><button class="btn" id="map-show-service" type="button">Show in inventory</button></div></section></details></div><aside class="services-settings" data-admin>      <section class="card setup-section" id="dependency-setup" data-admin data-section tabindex="-1"><h2>Service dependencies</h2><div id="dependency-rows"></div><button class="btn" id="add-dependency" type="button">Add dependency</button><label class="check"><input type="checkbox" id="independent-services">These services are independent (no dependencies).</label><div class="actions"><button class="btn primary" id="save-topology" type="button">Save services & dependencies</button></div><p class="error" id="topology-error" role="alert"></p><p class="inline-note" id="topology-status" role="status"></p></section>
+      <section class="card setup-section" id="sensitivity-setup" data-admin data-section tabindex="-1"><h2>Investigation sensitivity</h2><label class="field" for="sensitivity">Anomaly threshold</label><input id="sensitivity" type="number" min="0.1" max="1000" step="0.1" value="6" aria-describedby="sensitivity-help"><p class="hint" id="sensitivity-help">Start at 6. Higher values return fewer candidates. Saving enables BARO and replaces loaded calibration.</p><div class="actions"><button class="btn primary" id="save-sensitivity" type="button">Save sensitivity & enable diagnoses</button><button class="btn" id="sensitivity-next" type="button" data-action="diagnose" hidden>Start a diagnosis →</button></div><p class="error" id="sensitivity-error" role="alert"></p><p class="inline-note" id="sensitivity-status" role="status"></p></section>
+      <details class="card setup-section" id="calibration-setup" data-admin><summary>Advanced: load existing calibration</summary><div class="setup-body"><label class="field" for="calibration-file">Calibration JSON file</label><input id="calibration-file" type="file" accept=".json,application/json"><label class="check"><input type="checkbox" id="calibration-confirm">This calibration was collected using the current telemetry and dependencies.</label><div class="actions"><button class="btn" id="load-calibration" type="button">Load calibration</button><button class="btn primary" data-action="diagnose">New diagnosis</button></div><p class="error" id="calibration-error" role="alert"></p><p class="inline-note" id="calibration-status" role="status"></p></div></details></aside></div></div>
     </section>
     <section id="view-integrations" class="page" hidden aria-labelledby="integrations-title">
-      <div class="pagehead"><div><h1 id="integrations-title">Connections</h1><p>Connect your metrics provider.</p></div><button class="btn" id="reload-config">Reload configuration</button></div>
+      <div class="pagehead"><div><h1 id="integrations-title">Connections</h1><p></p></div><button class="btn" id="reload-config">Reload configuration</button></div>
 <p class="error" id="connection-metadata-error" role="alert"></p><div data-admin class="provider-grid" role="group" aria-label="Monitoring providers"><button class="provider-card" type="button" data-provider="prometheus" aria-pressed="false" aria-controls="source-setup"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjZTc1MjI1IiBkPSJNNjQuMTI1LjUxQzk5LjIyOS41MTcgMTI4LjA0NSAyOS4xMzMgMTI4IDYzLjk1MWMtLjA0NSAzNS4zNDItMjguNzQyIDYzLjU2NC02NC42MDggNjMuNTM5QzI4LjMyNSAxMjcuNDY2LS4wMjUgOTguODE4IDAgNjMuNDM0LjAyMyAyOC44MzQgMjguODk4LjUwMyA2NC4xMjUuNTFaTTQ0LjcyIDIyLjc5M2MuODAzIDMuOTYuMDI1IDcuNjU1LTEuMTY3IDExLjI4OS0uODIzIDIuNTE1LTEuOTYyIDQuOTQtMi42NDIgNy40OTItMS4xMjIgNC4yMDMtMi4zOTEgOC40My0yLjg1OSAxMi43MjYtLjY3MSA2LjE4MSAxLjc1OCAxMS42MjUgNS45MTQgMTcuMDRMMjQuODYgNjcuMzE4Yy4wMzMuNjAyIDAgLjgzLjA2NSAxLjAyNCAxLjgxMSA1LjMyIDQuOTk4IDkuODAyIDguNTcgMTQuMDMuMzc3LjQ0NiAxLjIzNy42NzQgMS44NzcuNjc0IDE5LjA1LjAzOCAzOC4xMDEuMDM0IDU3LjE1Mi4wMDkuNTkgMCAxLjM4MS0uMTEgMS43NDEtLjQ5IDQuMDg0LTQuMjk0IDcuMjA1LTkuMTg1IDkuMTYtMTUuMzQybC0yMC4yMjggMy45NjJjMS4zMzYtMi42MTggMi44NTUtNC45MTYgMy43MzMtNy40NDMgMi45OTQtOC42NDMgMS43NTItMTYuOTk4LTIuNTQ1LTI0Ljg4LTMuNDQ5LTYuMzI0LTYuNjMxLTEyLjYyLTQuOTEtMjAuMjQzLTMuNjQyIDMuNi01LjA0MyA4LjE3OS01LjkzMiAxMi44OTgtLjg3MiA0LjY1LTEuMzg5IDkuMzY0LTIuMDY1IDE0LjA4My0uMDk4LS4xNDMtLjIyLS4yNS0uMjQyLS4zNzNhMTMuOTY0IDEzLjk2NCAwIDAgMS0uMTc2LTEuNDljLS40MTMtNy43MjYtMS45Mi0xNS4xNy01LjEwNi0yMi4yOC0xLjg3My00LjE4Mi0zLjk0MS04LjQ2Mi0yLjAwOC0xMy40NTYtMS4zMDcuNjkzLTIuNDkgMS4zNzctMy4zMzggMi4zNTYtMi41MjcgMi45Mi0zLjU3MyA2LjQyOC0zLjg0MiAxMC4yNjktLjIzMSAzLjI4Mi0uNTQ2IDYuNTc5LTEuMTU2IDkuODA2LS42NCAzLjM5Mi0xLjY1IDYuNzE0LTMuOTMyIDkuODMxLS45MTgtNi42NTYtMS4wMi0xMy4yNDQtNi45NTYtMTcuNDdaTTkzLjg0MiA4OC44OEgzNC4wODh2MTAuMzhoNTkuNzU0Wm0tNDcuOTA0IDE1Ljc0NmMtLjA0OSA4LjY0MiA4Ljc1MyAxNS4wODEgMTkuNjMzIDE0LjYxNCA5LjAyLS4zODkgMTYuOTk5LTcuNDg0IDE2LjMxNS0xNC42MTR6bTAgMCIvPjwvc3ZnPgo=" alt=""><strong>Prometheus</strong><span>Self-hosted metrics</span><small data-provider-state>Connect →</small></button><button class="provider-card" type="button" data-provider="grafana" aria-pressed="false" aria-controls="source-setup"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjc5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCIgdmlld0JveD0iMCAwIDI1NiAyNzkiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDE9IjQ5Ljk5NSUiIHgyPSI0OS45OTUlIiB5MT0iMTIyLjQ1JSIgeTI9IjMxLjEzOSUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRkYxMDAiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGMDVBMjgiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBmaWxsPSJ1cmwoI2EpIiBkPSJNMjU1LjU5IDEyMi43NzVjLS40Ni00LjY3NS0xLjIyNi0xMC4wNC0yLjc1OS0xNi4wMTdhOTguMDEgOTguMDEgMCAwIDAtNy4yMDQtMTkuMTYgMTA2LjY5IDEwNi42OSAwIDAgMC0xMy40MTItMjAuNTRjLTIuMjIyLTIuNjgxLTQuNjc1LTUuMjg3LTcuMjgtNy44MTYgMy45MDgtMTUuNTU4LTQuNzUyLTI5LjA0Ni00Ljc1Mi0yOS4wNDYtMTQuOTQ1LS45Mi0yNC40NDggNC42NzUtMjcuOTczIDcuMjA0LS42MTMtLjIzLTEuMTUtLjUzNy0xLjc2My0uNzY3LTIuNTI5LS45OTYtNS4xMzUtMS45OTItNy44OTQtMi44MzVhMTMwLjM3NCAxMzAuMzc0IDAgMCAwLTguMjc3LTIuM2MtMi44MzUtLjY5LTUuNjctMS4yMjYtOC41ODMtMS42ODYtLjUzNy0uMDc2LS45OTYtLjE1My0xLjUzMy0uMjNDMTU3LjY0NiA4LjczOCAxMzguOTQ2IDAgMTM4Ljk0NiAwYy0yMC45MjIgMTMuMjU4LTI0LjgzMSAzMS44MDUtMjQuODMxIDMxLjgwNXMtLjA3Ny4zODMtLjIzIDEuMDczYy0xLjE1LjMwNy0yLjI5OS42OS0zLjQ0OS45OTYtMS42MDkuNDYtMy4yMTggMS4wNzMtNC43NTEgMS42ODZhMTIzLjExIDEyMy4xMSAwIDAgMC00Ljc1MiAxLjkxNiAxMTcuMjA1IDExNy4yMDUgMCAwIDAtOS4zNSA0LjU5OWMtMi45ODkgMS42ODYtNS45IDMuNTI1LTguNzM3IDUuNDQxbC0uNzY2LS4zMDdjLTI4Ljk3LTExLjAzNi01NC42NDMgMi4yMjMtNTQuNjQzIDIuMjIzLTIuMzc2IDMwLjgwOSAxMS41NzIgNTAuMTk4IDE0LjMzMSA1My43MjQtLjY5IDEuOTE2LTEuMzAzIDMuODMyLTEuOTE2IDUuNzQ4LTIuMTQ2IDYuOTc0LTMuNzU1IDE0LjEwMS00Ljc1MSAyMS41MzUtLjE1NCAxLjA3My0uMzA3IDIuMTQ2LS4zODQgMy4yMTlDNy44OTQgMTQ2LjkxNiAwIDE3My45NyAwIDE3My45N2MyMi4zMDIgMjUuNjc0IDQ4LjM1OSAyNy4yODMgNDguMzU5IDI3LjI4M2wuMDc3LS4wNzZjMy4yOTUgNS45IDcuMTI3IDExLjQ5NSAxMS40MTkgMTYuNzgzYTExMS45MDQgMTExLjkwNCAwIDAgMCA1LjY3MSA2LjM2MmMtOC4xMjQgMjMuMjk4IDEuMTUgNDIuNjEgMS4xNSA0Mi42MSAyNC44My45MiA0MS4xNTUtMTAuODgyIDQ0LjYwMy0xMy41NjRhODQuNDczIDg0LjQ3MyAwIDAgMCA3LjUxMSAyLjIyMiAxMDkuNzAzIDEwOS43MDMgMCAwIDAgMjMuMjk4IDMuNDQ5YzEuOTE2LjA3NiAzLjkwOS4xNTMgNS44MjUuMDc2SDE1MC42NzJsMS4yMjYtLjA3NnYuMDc2YzExLjcyNiAxNi43MDggMzIuMjY1IDE5LjA4NCAzMi4yNjUgMTkuMDg0IDE0LjYzOC0xNS40MDUgMTUuNDgtMzAuNzMzIDE1LjQ4LTM0LjAyOHYtMS4zOGMzLjA2Ni0yLjE0NSA1Ljk3OS00LjQ0NSA4LjczOC02Ljk3NCA1LjgyNC01LjI4OCAxMC45NTktMTEuMzQyIDE1LjI1LTE3Ljg1N2wxLjE1LTEuODM5YzE2LjU1NC45MiAyOC4yOC0xMC4yNyAyOC4yOC0xMC4yNy0yLjc1OS0xNy4yNDMtMTIuNTY5LTI1LjY3My0xNC42MzgtMjcuMjgzIDAgMC0uMDc3LS4wNzYtLjIzLS4xNTMtLjE1My0uMDc3LS4xNTMtLjE1My0uMTUzLS4xNTMtLjA3Ny0uMDc3LS4yMy0uMTU0LS4zODMtLjIzLjA3Ni0xLjA3My4xNTMtMi4wNy4yMy0zLjE0Mi4xNTMtMS44NC4xNTMtMy43NTYuMTUzLTUuNTk1di0yLjkxM2wtLjA3Ny0xLjE0OS0uMDc2LTEuNTMzYzAtLjUzNi0uMDc3LS45OTYtLjE1NC0xLjQ1Ni0uMDc2LS40Ni0uMDc2LS45OTYtLjE1My0xLjQ1NmwtLjE1My0xLjQ1Ni0uMjMtMS40NTZjLS4zMDctMS45MTYtLjYxMy0zLjc1Ni0xLjA3My01LjY3Mi0xLjc2My03LjQzMy00LjY3NS0xNC40ODQtOC40My0yMC44NDVhNzAuMzczIDcwLjM3MyAwIDAgMC0xNC4wMjUtMTYuNzA3Yy01LjM2NS00Ljc1Mi0xMS40Mi04LjU4NC0xNy43MDQtMTEuNDItNi4zNi0yLjgzNS0xMi45NTItNC42NzUtMTkuNTQzLTUuNTE4LTMuMjk1LS40Ni02LjU5LS42MTMtOS44ODYtLjUzNmgtMi40NTNsLTEuMjI2LjA3N2MtLjQ2IDAtLjkyLjA3Ni0xLjMwMy4wNzZhNTEuOTU4IDUxLjk1OCAwIDAgMC00Ljk4MS42OWMtNi41OTEgMS4yMjYtMTIuNzk5IDMuNjAyLTE4LjI0IDYuODk3LTUuNDQxIDMuMjk2LTEwLjE5MyA3LjM1OC0xNC4wMjUgMTEuOTU2YTU0LjcgNTQuNyAwIDAgMC04Ljg5IDE1LjAyMSA1Mi44NTcgNTIuODU3IDAgMCAwLTMuNTI1IDE2LjA5NGMtLjA3NyAxLjMwMy0uMDc3IDIuNjgzLS4wNzcgMy45ODZ2Ljk5NmwuMDc3IDEuMDczYy4wNzYuNjEzLjA3NiAxLjMwMy4xNTMgMS45MTYuMjMgMi42ODIuNzY2IDUuMjg4IDEuNDU2IDcuNzQgMS40NTYgNC45ODIgMy43NTUgOS41MDMgNi41OSAxMy4zMzUgMi44MzYgMy44MzIgNi4yODUgNi45NzUgOS44ODcgOS41MDQgMy42MDIgMi40NTIgNy41MSA0LjIxNSAxMS4zNDMgNS4zNjQgMy44MzIgMS4xNSA3LjY2NCAxLjYxIDExLjI2NiAxLjYxSDE1NC41OGMuMjMgMCAuNDYgMCAuNjg5LS4wNzcuMzgzIDAgLjc2Ni0uMDc3IDEuMTUtLjA3Ny4wNzYgMCAuMjMgMCAuMzA2LS4wNzZsLjM4My0uMDc3Yy4yMyAwIC40Ni0uMDc2LjY5LS4wNzYuNDYtLjA3Ny44NDMtLjE1NCAxLjMwMy0uMjMuNDYtLjA3Ny44NDMtLjE1NCAxLjIyNi0uMzA3Ljg0My0uMTUzIDEuNjEtLjQ2IDIuMzc2LS42OSAxLjUzMy0uNTM2IDMuMDY2LTEuMTUgNC4zNjgtMS44MzkgMS4zOC0uNjkgMi42MDYtMS41MzMgMy44MzItMi4zLjMwNy0uMjMuNjktLjQ1OS45OTctLjc2NiAxLjIyNi0uOTk2IDEuNDU2LTIuODM1LjQ2LTQuMDYxLS44NDQtMS4wNzMtMi4zNzYtMS4zOC0zLjYwMy0uNjlsLS45Mi40NmEyNC45MTQgMjQuOTE0IDAgMCAxLTMuMjk1IDEuMzhjLTEuMTUuMzgyLTIuMzc1LjY4OS0zLjYwMi45MTktLjYxMy4wNzYtMS4yMjYuMTUzLTEuOTE2LjIzLS4zMDYgMC0uNjEzLjA3Ni0uOTk2LjA3NmgtMS44NGMtLjM4MyAwLS43NjYgMC0xLjE0OS0uMDc2SDE1NC41OGMtLjE1MyAwLS4zODMgMC0uNTM2LS4wNzctLjM4My0uMDc3LS42OS0uMDc3LTEuMDczLS4xNTMtMi44MzYtLjM4My01LjY3MS0xLjIyNi04LjM1NC0yLjQ1M2EyOS4yNzUgMjkuMjc1IDAgMCAxLTcuNzQtNS4wNThjLTIuMzc2LTIuMTQ2LTQuNDQ1LTQuNjc1LTYuMDU1LTcuNTg3LTEuNjEtMi45MTItMi43NTktNi4xMzEtMy4yOTUtOS41MDMtLjIzLTEuNjg2LS4zODMtMy40NDktLjMwNy01LjEzNSAwLS40Ni4wNzctLjkyLjA3Ny0xLjM4di0uNjEzYzAtLjIzLjA3Ny0uNDYuMDc3LS42OS4wNzYtLjkxOS4yMy0xLjgzOS4zODMtMi43NTggMS4zMDMtNy4zNTggNC45ODEtMTQuNTYyIDEwLjY1My0yMC4wMDMgMS40NTYtMS4zOCAyLjk4OC0yLjYwNiA0LjU5OC0zLjc1NWEzMS43MDUgMzEuNzA1IDAgMCAxIDUuMjExLTIuOTkgMzUuNzM5IDM1LjczOSAwIDAgMSA1LjY3Mi0yLjA2OGMxLjkxNS0uNTM3IDMuOTA4LS44NDQgNS45NzctMS4wNzMuOTk3LS4wNzcgMS45OTMtLjE1NCAzLjA2Ni0uMTU0aDIuMzc2bC44NDMuMDc3YzIuMjIyLjE1MyA0LjM2OC40NiA2LjUxNC45OTYgNC4yOTIuOTIgOC41MDcgMi41MyAxMi40MTUgNC42NzUgNy44MTggNC4zNjkgMTQuNDg1IDExLjExMyAxOC41NDcgMTkuMjM3IDIuMDcgNC4wNjEgMy41MjUgOC40MyA0LjIxNSAxMi45NTEuMTUzIDEuMTUuMzA3IDIuMy4zODMgMy40NWwuMDc3Ljg0Mi4wNzcuODQzdjMuMjk2YzAgLjUzNi0uMDc3IDEuNDU2LS4wNzcgMS45OTItLjA3NyAxLjIyNy0uMjMgMi41My0uMzgzIDMuNzU2cy0uMzgzIDIuNDUyLS42MTMgMy42NzhhNDkuNTQ4IDQ5LjU0OCAwIDAgMS0uODQzIDMuNjAyIDY0LjEyOSA2NC4xMjkgMCAwIDEtMi4zIDcuMTI4IDYyLjQxNyA2Mi40MTcgMCAwIDEtNy4yMDQgMTMuMTA1Yy01LjkgOC4xMjQtMTMuOTQ4IDE0LjcxNS0yMy4xNDQgMTguOTMtNC41OTkgMi4wNjktOS40MjcgMy42MDItMTQuNDA4IDQuMzY4LTIuNDUzLjQ2LTQuOTgyLjY5LTcuNTExLjc2NmgtMy44MzJhMzYuMDggMzYuMDggMCAwIDEtNC4wNjItLjIzYy01LjM2NS0uMzgzLTEwLjY1My0xLjM3OS0xNS44NjQtMi44MzUtNS4xMzUtMS40NTYtMTAuMTE2LTMuNTI1LTE0Ljg2OC01Ljk3OC05LjQyNy01LjA1OC0xNy45MzMtMTEuOTU2LTI0LjUyNC0yMC4zMWE3OS4wMTUgNzkuMDE1IDAgMCAxLTguNTg0LTEzLjMzNCA3OS4xOTcgNzkuMTk3IDAgMCAxLTUuNjcxLTE0LjYzOGMtMS4zOC01LjA1OC0yLjIyMy0xMC4xOTMtMi42MDYtMTUuNDA1bC0uMDc3LS45OTZ2LTYuODIxYy4wNzctMi41MjkuMzA3LTUuMjExLjYxNC03LjgxNy4zMDYtMi42MDYuNzY2LTUuMjg4IDEuMzAyLTcuODk0LjUzNy0yLjYwNSAxLjE1LTUuMjExIDEuOTE2LTcuODE3YTEwMi44NTYgMTAyLjg1NiAwIDAgMSA1LjQ0Mi0xNC43OTFjNC4zNjgtOS4zNSAxMC4wNC0xNy43MDQgMTYuODYtMjQuMzcxIDEuNjg2LTEuNjg2IDMuNDQ5LTMuMjIgNS4yODgtNC43NTJhNzguMTk2IDc4LjE5NiAwIDAgMSA1Ljc0OC00LjEzOGMxLjkxNi0xLjMwMyAzLjk4NS0yLjQ1MyA2LjA1NS0zLjUyNmEzOS43NzMgMzkuNzczIDAgMCAxIDMuMTQyLTEuNTMzIDExMTE4ODk2LjAzOCAxMTExODg5Ni4wMzggMCAwIDEgMy4yMTktMS4zNzljMi4xNDYtLjkyIDQuMzY4LTEuNjg2IDYuNjY3LTIuMzc2LjUzNy0uMTUzIDEuMTUtLjMwNiAxLjY4Ni0uNTM2LjUzNy0uMTU0IDEuMTUtLjMwNyAxLjY4Ni0uNDYgMS4xNS0uMzA3IDIuMy0uNjEzIDMuNDUtLjg0My41MzYtLjE1MyAxLjE0OS0uMjMgMS43NjItLjM4My42MTMtLjE1NCAxLjE1LS4yMyAxLjc2My0uMzg0LjYxMy0uMDc2IDEuMTUtLjIzIDEuNzYyLS4zMDZsLjg0My0uMTUzLjkyLS4xNTRjLjYxMy0uMDc2IDEuMTUtLjE1MyAxLjc2My0uMjMuNjktLjA3NiAxLjMwMi0uMTUzIDEuOTkyLS4yMy41MzctLjA3NiAxLjQ1Ni0uMTUzIDEuOTkzLS4yMy4zODMtLjA3Ni44NDMtLjA3NiAxLjIyNi0uMTUzbC44NDMtLjA3Ni4zODMtLjA3N2guNDZjLjY5LS4wNzcgMS4zMDMtLjA3NyAxLjk5My0uMTUzbC45OTYtLjA3N2guNzY3Yy41MzYgMCAxLjE0OS0uMDc2IDEuNjg1LS4wNzZhOTguOTQ0IDk4Ljk0NCAwIDAgMSA2Ljc0NSAwYzQuNDQ1LjE1MyA4LjgxMy42OSAxMy4wMjggMS40NTYgOC41MDcgMS42MSAxNi40NzggNC4yOTEgMjMuNzU4IDcuODkzIDcuMjggMy41MjYgMTMuNzE5IDcuODk0IDE5LjM5IDEyLjY0Ni4zODMuMzA2LjY5LjYxMyAxLjA3My45Mi4zMDYuMzA2LjY5LjYxMy45OTYuOTIuNjkuNjEyIDEuMzAzIDEuMjI1IDEuOTkzIDEuODM4LjY5LjYxNCAxLjMwMyAxLjIyNyAxLjkxNiAxLjg0YTQ0LjMwMiA0NC4zMDIgMCAwIDEgMS44MzkgMS45MTZjMi4zNzYgMi41MjkgNC41OTggNS4wNTggNi41OSA3LjY2NGE5OC44OTcgOTguODk3IDAgMCAxIDkuNzM0IDE1LjI1bC40Ni45Mi40Ni45MmMuMzA2LjYxMy42MTMgMS4yMjYuODQzIDEuODQuMzA2LjYxMy41MzYgMS4xNDkuODQzIDEuNzYyLjIzLjYxMy41MzYgMS4xNS43NjYgMS43NjMuOTIgMi4yOTkgMS44NCA0LjUyMSAyLjUzIDYuNTkgMS4xNDkgMy4zNzMgMS45OTIgNi4zNjIgMi42ODIgOC45NjdhMi4wNDMgMi4wNDMgMCAwIDAgMi4yOTkgMS42MWMxLjE1LS4wNzcgMS45OTItLjk5NiAxLjk5Mi0yLjE0Ni4wNzctMi43NTkgMC02LjA1NC0uMzgzLTkuODFaIi8+PC9zdmc+" alt=""><strong>Grafana Cloud Metrics</strong><span>Cloud metrics</span><small data-provider-state>Connect →</small></button><button class="provider-card" type="button" data-provider="datadog" aria-pressed="false" aria-controls="source-setup"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNTYgMjc0Ij48cGF0aCBmaWxsPSIjNjMyQ0E2IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMTQuNCAxOTQuNWwtMjIuOC0xNS0xOSAzMS43LTIyLjEtNi40LTE5LjUgMjkuNyAxIDkuMyAxMDUuOC0xOS41LTYuMS02Ni0xNy4zIDM2LjJ6TTExNS43IDE2NmwxNy0yLjNjMi43IDEuMiA0LjYgMS43IDggMi41YTI1IDI1IDAgMDAxOS44LTEuOGMyLTEgNi4zLTUgOC03LjFsNjkuNi0xMi43IDcgODYtMTE5IDIxLjQtMTAuNC04NnptMTI5LjItMzFsLTYuOSAxLjRMMjI0LjggMCAuMSAyNmwyNy43IDIyNSAyNi4yLTRjLTIuMS0zLTUuNC02LjYtMTEtMTEuMi03LjctNi41LTUtMTcuNC0uNC0yNC4zIDYtMTEuNyAzNy4yLTI2LjUgMzUuNC00NS4yLS42LTYuNy0xLjctMTUuNi04LTIxLjYtLjIgMi41LjIgNSAuMiA1cy0yLjYtMy40LTMuOS03LjljLTEuMi0xLjctMi4yLTIuMi0zLjYtNC41LTEgMi42LS44IDUuNy0uOCA1LjdzLTIuMi01LTIuNS05LjJhMTQuNyAxNC43IDAgMDAtMS42IDUuNXMtMi43LTgtMi0xMi4xYy0xLjMtMy43LTUtMTEtNC0yNy43IDYuOSA0LjggMjIgMy43IDI3LjgtNSAyLTIuOSAzLjMtMTAuNy0xLTI2LjItMi43LTkuOS05LjUtMjQuNi0xMi4xLTMwLjJsLS4zLjJhNDI4IDQyOCAwIDAxNS4zIDE4LjVDNzUgNzAuOCA3NiA3NS42IDc0LjMgODJjLTEuMyA1LjYtNC41IDkuMi0xMi42IDEzLjMtOC4xIDQtMTguOS01LjktMTkuNi02LjRhNDMuMyA0My4zIDAgMDEtMTQuNi0yMS41Yy0uNy01LjUgMy4xLTguNyA1LTEzLjJhNTAgNTAgMCAwMC01LjggMi4yczMuNy0zLjggOC4yLTdjMi0xLjMgMy0yLjEgNS0zLjhoLTUuMnM0LjgtMi41IDkuOC00LjRjLTMuNy0uMi03LjIgMC03LjIgMHMxMC43LTQuOCAxOS4yLTguM2M1LjgtMi40IDExLjUtMS43IDE0LjcgMi45IDQuMSA2IDguNSA5LjMgMTcuOSAxMS4zIDUuNy0yLjUgNy40LTMuOCAxNC42LTUuOCA2LjMtNyAxMS4zLTcuOCAxMS4zLTcuOHMtMi41IDIuMi0zLjEgNS44YzMuNi0yLjggNy41LTUuMiA3LjUtNS4ycy0xLjUgMS45LTMgNC45bC40LjVhNzkgNzkgMCAwMTkuMS00LjVsLTMgNGMzLjEgMCA5LjUuMiAxMiAuNSAxNC43LjMgMTcuNy0xNS43IDIzLjMtMTcuNyA3LTIuNSAxMC4yLTQgMjIuMiA3LjggMTAuMyAxMCAxOC40IDI4LjIgMTQuNCAzMi4zLTMuNCAzLjMtMTAtMS4zLTE3LjMtMTAuNWEzOS41IDM5LjUgMCAwMS04LjItMTcuOGMtMS4xLTYuMS01LjYtOS43LTUuNi05LjdzMi42IDUuOCAyLjYgMTFjMCAyLjguMyAxMy4yIDQuOCAxOS4xLS40LjktLjYgNC4zLTEuMSA1LTUuMi02LjQtMTYuNS0xMS0xOC4zLTEyLjIgNi4yIDUgMjAuNCAxNi43IDI2IDI3LjkgNS4xIDEwLjYgMiAyMC4zIDQuNyAyMi44LjcuNyAxMS4xIDEzLjYgMTMuMSAyMC4yIDMuNSAxMS4zLjIgMjMuMi00LjQgMzAuNmwtMTIuNyAyYy0xLjktLjUtMy4xLS44LTQuOC0xLjhhMzIgMzIgMCAwMDIuOC02LjVsLS43LTEuM2E1NC40IDU0LjQgMCAwMS0xNi4yIDE0LjIgMjcuMiAyNy4yIDAgMDEtMjEgMS44IDExNy40IDExNy40IDAgMDEtMzMuNC0xNy45czAgMi4yLjYgMi43YzMuOCA0LjQgMTIuNyAxMi4zIDIxLjMgMTcuOGwtMTguMyAyIDguNyA2Ny40Yy0zLjkuNi00LjUuOS04LjcgMS41YTQ1LjEgNDUuMSAwIDAwLTE4LjUtMjYuNkEzNSAzNSAwIDAwNjUgMjAwbC0uNS42YzYuMi0uNiAxMy42LjMgMjEuMiA1LjEgNy41IDQuNyAxMy41IDE3IDE1LjcgMjQuMiAyLjkgOS40IDQuOCAxOS40LTIuOCAzMC01LjQgNy42LTIxLjMgMTEuOC0zNCAyLjggMy4zIDUuNSA4IDEwIDE0LjIgMTAuOCA5LjIgMS4zIDE4LS4zIDI0LTYuNSA1LjItNS4zIDcuOS0xNi40IDcuMi0yOGw4LjEtMS4yIDMgMjAuOSAxMzUtMTYuM0wyNDUgMTM1LjF6bS04Mi01Ni44Yy0uNS45LTEgMS40LS4yIDQuMnYuMmwuMi40LjQuOGMxLjYgMy4zIDMuNCA2LjQgNi4zIDggLjgtLjIgMS41LS4zIDIuNC0uMyAyLjctLjEgNC41LjMgNS42Ljl2LTIuNmMtLjItNC4xLjgtMTEuMi03LjEtMTQuOS0zLTEuNC03LjMtMS04LjcuOGwuNy4yYzIuMS43LjcgMS40LjMgMi4zem0yMi4zIDM4LjdhNDUuNiA0NS42IDAgMDAtMjQuNiA0LjNjLTIuOCAyLjItMS41IDYgLjYgNy41IDUuOCA0LjQgMTEgNy4zIDE2LjMgNi42IDMuMy0uNCA2LjItNS43IDguMy0xMC40IDEuNC0zLjMgMS40LTYuOC0uNy04em0tNTgtMzMuNWMxLjktMS44LTkuMi00LjEtMTcuNyAxLjctNi4zIDQuMy02LjUgMTMuNi0uNSAxOC44bDEuNiAxLjJhNTEuNyA1MS43IDAgMDExNS45LTQuN2MxLjMtMS40IDIuOC00IDIuNC04LjUtLjUtNi4yLTUuMi01LjItMS43LTguNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg==" alt=""><strong>Datadog</strong><span>Infrastructure & APM</span><small data-provider-state>Connect →</small></button><button class="provider-card" type="button" data-provider="dynatrace" aria-pressed="false" aria-controls="source-setup"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjMTQ5NmZmIiBkPSJNNDMuNDM3IDEwLjcxOGMtMS42NDUgOC42ODItMy42NTYgMjEuNTY5LTQuNzUzIDM0LjYzOC0xLjkxOSAyMy4wMy0uNzMgMzguNDc2LS43MyAzOC40NzZsLTMyLjQ0NSAzMC44UzMuMDQgOTcuMzU4IDEuNzYyIDc3Ljg5MkMxLjAzIDY1LjgyOC43NTYgNTUuMjI2Ljc1NiA0OC44MjljMC0uMzY2LjE4My0uNzMxLjE4My0xLjA5NyAwLS40NTcuNTQ4LTQuNzUyIDQuNzUzLTguNzc0IDQuNTctNC4zODYgMzguMjkzLTMwLjc5OSAzNy43NDUtMjguMjQiLz48cGF0aCBmaWxsPSIjMTI4NGVhIiBkPSJNNDMuNDM3IDEwLjcxOGMtMS42NDUgOC42ODItMy42NTYgMjEuNTY5LTQuNzUzIDM0LjYzOCAwIDAtMzUuOTE3LTQuMjk2LTM3LjkyOCA0LjM4NyAwLS40NTcuNjQtNS43NTggNC44NDQtOS43OCA0LjU3LTQuMzg2IDM4LjM4NS0zMS44MDQgMzcuODM3LTI5LjI0NSIvPjxwYXRoIGZpbGw9IiNiNGRjMDAiIGQ9Ik0uNzU2IDQ3LjY0djIuMDExYy4zNjYtMS41NTMgMS4wMDYtMi42NSAyLjI4NS00LjM4NiAyLjY1LTMuMzgyIDYuOTQ2LTQuMjk2IDguNjgyLTQuNDc5IDguNzc0LTEuMTg4IDIxLjc1Mi0yLjU1OSAzNC44MjEtMi45MjQgMjMuMTIyLS43MzEgMzguMzg1IDEuMTg4IDM4LjM4NSAxLjE4OGwzMi40NDQtMzAuOFMxMDAuMzc0IDUuMDUzIDgxIDIuNzY4QzY4LjI5NSAxLjIxMyA1Ny4xNDYuMzkxIDUwLjgzOS4wMjVjLS40NTYgMC00LjkzNS0uNTQ4LTkuMTM5IDMuNDczLTQuNTcgNC4zODctMjcuNzgzIDI2LjQxMy0zNy4xMDUgMzUuMjc4Qy4zOSA0Mi43OTYuNzU2IDQ3LjI3Ni43NTYgNDcuNjQiLz48cGF0aCBmaWxsPSIjNmYyZGE4IiBkPSJNMTE2LjE4NSA4Ny4wM2MtOC43NzQgMS4xODktMjEuNzUxIDIuNjUxLTM0LjgyIDMuMTA4LTIzLjEyMy43MzEtMzguNDc3LTEuMTg4LTM4LjQ3Ny0xLjE4OGwtMzIuNDQ0IDMwLjg5czE3LjE4MiAzLjM4MiAzNi41NTcgNS41NzZhNTExIDUxMSAwIDAgMCAyOC43ODkgMi40NjdjLjQ1NyAwIDEuMTg4LS4zNjUgMS42NDUtLjM2NXM0LjkzNS0uODIzIDkuMTM5LTQuODQ0YzQuNTctNC4zODcgMzIuMTctMzUuOTE3IDI5LjYxMS0zNS42NDN6Ii8+PHBhdGggZmlsbD0iIzU5MWY5MSIgZD0iTTExNi4xODUgODcuMDNjLTguNzc0IDEuMTg5LTIxLjc1MSAyLjY1MS0zNC44MiAzLjEwOCAwIDAgMi40NjcgMzYuMS02LjIxNSAzNy42NTQuNDU3IDAgNi4zOTctLjI3NCAxMC42MDEtNC4yOTUgNC41Ny00LjM4NyAzMi45OTMtMzYuNzQgMzAuNDM0LTM2LjQ2NnoiLz48cGF0aCBmaWxsPSIjNzNiZTI4IiBkPSJNNzcuMDcgMTI3Ljk3NWMtLjY0IDAtMS4yOC0uMDkyLTIuMDExLS4wOTIgMS42NDUtLjI3NCAyLjc0MS0uODIyIDQuNDc4LTIuMTAyIDMuNDczLTIuNDY3IDQuNTctNi43NjMgNC45MzUtOC41IDEuNTU0LTguNjgxIDMuNjU2LTIxLjU2OCA0LjY2MS0zNC42MzcgMS44MjgtMjMuMDMuNzMxLTM4LjM4NS43MzEtMzguMzg1bDMyLjQ0NC0zMC44OXMyLjM3NyAxNy4xODEgMy43NDggMzYuNjQ4YTYyMyA2MjMgMCAwIDEgMS4xODggMzAuMTZjMCAuNDU2LjM2NSA0LjkzNS0zLjgzOSA4Ljk1Ni00LjU3IDQuMzg3LTI3Ljc4MyAyNi41MDQtMzcuMDE0IDM1LjM2OS00LjM4NyA0LjAyMS04Ljg2NSAzLjQ3My05LjMyMiAzLjQ3M3oiLz48L3N2Zz4K" alt=""><strong>Dynatrace</strong><span>Service monitoring</span><small data-provider-state>Connect →</small></button><button class="provider-card" type="button" data-provider="newrelic" aria-pressed="false" aria-controls="source-setup"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBkPSJNNzAuNzg1IDQyLjUwOHY5Ljk1M2wtOC42MTcgNC45Nzd2Ni4yMjJsMTQuMDA4LTguMDlWMzkuMzk1Wm0wIDAiIHN0eWxlPSJzdHJva2U6bm9uZTtmaWxsLXJ1bGU6bm9uemVybztmaWxsOiMwMGFjNjk7ZmlsbC1vcGFjaXR5OjEiLz48cGF0aCBkPSJtNDguMTYgMzkuMzk1IDUuMzg3IDMuMTEzIDguNjIxLTQuOTc3IDguNjE3IDQuOTc3IDUuMzktMy4xMTMtMTQuMDA3LTguMDg2Wm0wIDAiIHN0eWxlPSJzdHJva2U6bm9uZTtmaWxsLXJ1bGU6bm9uemVybztmaWxsOiMxY2U3ODM7ZmlsbC1vcGFjaXR5OjEiLz48cGF0aCBkPSJNNDguMTYgMzkuMzk1djYuMjIybDguNjE3IDQuOTh2OS45NTRsNS4zOTEgMy4xMVY0Ny40ODNabTQ0LjU1IDM0LjM4MnYzLjUyOGgyLjI1djE5LjA1aDMuOTdWNzMuNzc3Wm05LjQ2NiAwdjMuOTdoMy45NjV2LTMuOTdabTE0LjkxOCA2LjA2N2MtNC43NjIgMC04LjI1NCAzLjQ5Mi04LjI1NCA4LjQxNCAwIDQuOTE4IDMuNDkyIDguNDEgOC4yNTQgOC40MSA0LjI3MyAwIDYuNDEtMi42OTEgNy4yNjEtNS4wNjNsLTMuNjEzLTEuMjg1Yy0uMzE2IDEuMTE4LTEuMjcgMi43MDMtMy42NDggMi43MDMtMi4zODMgMC00LjI4NS0xLjkwNi00LjI4NS00Ljc2MSAwLTIuODYgMS45MDItNC43NjIgNC4yODUtNC43NjIgMi4zNzkgMCAzLjMzMiAxLjU4NiAzLjY0OCAyLjU0bDMuNTk0LTEuMjgyYy0uODY3LTIuMjYyLTMuMDA4LTQuOTE0LTcuMjQyLTQuOTE0Wk04LjU3IDc5Ljg0OGMtMy4wMTUgMC00LjQ0NSAxLjkwNi00LjQ0NSAxLjkwNmgtLjE1NmwtLjMxNy0xLjU4NkgwdjE2LjE4N2gzLjk2OXYtOS4zNTljMC0yLjA2MiAxLjQyNi0zLjQ5MiAzLjQ5Mi0zLjQ5MiAyLjA3IDAgMy40OTIgMS40MjYgMy40OTIgMy40OTJ2OS4zNmgzLjk2OXYtOS42OGMwLTQuMTMtMi43LTYuODI4LTYuMzUyLTYuODI4Wm0xNy4xNCAwYy00Ljc2IDAtOC4yNTMgMy40OTItOC4yNTMgOC40MTRzMy4yOTcgOC40MTQgOC4yNTQgOC40MTRjNC4wMTYgMCA2LjQzLTIuMzY0IDcuNDM3LTQuMTAybC0zLjY0LTEuMzA0Yy0uMzYuNjYtMS44MTMgMS45MjUtMy43OTcgMS45MjUtMi4zMTMgMC0zLjk2OS0xLjQ0OS00LjI4NS0zLjY2NGgxMi4wNjJjLjExNC0uNTIuMTY4LTEuMDUuMTYtMS41ODYgMC00LjYxMy0zLjQ5Mi04LjA5Ny03LjkzNy04LjA5N1ptNTguNjI2IDBjLTQuNzYyIDAtOC4yNTQgMy40OTItOC4yNTQgOC40MTRzMy4yOTMgOC40MTQgOC4yNTQgOC40MTRjNC4wMTYgMCA2LjQzLTIuMzY0IDcuNDM3LTQuMTAyTDg4LjEzIDkxLjI3Yy0uMzYuNjYtMS44MTMgMS45MjUtMy43OTMgMS45MjUtMi4zMTYgMC0zLjk2OS0xLjQ0OS00LjI4NS0zLjY2NGgxMi4wNjJjLjExLS41Mi4xNjQtMS4wNS4xNTctMS41ODYgMC00LjYxMy0zLjQ4OS04LjA5Ny03LjkzNC04LjA5N1ptLTExLjEzMy4zMmEzLjU2NSAzLjU2NSAwIDAgMC0yLjg2IDEuNDI2aC0uMTZsLS4zMTYtMS40MjJoLTMuMzMydjE2LjE4M2gzLjk3N3YtOS4zNTljMC0yLjA2Mi45NTMtMy4wMTYgMy4wMTUtMy4wMTZoMi4wMzV2LTMuODEyWm0tMzguNTUgMCA0LjEyNCAxNi4xODdoNC44MzJsMi43LTEwLjQ3MmguMjI2bDIuNyAxMC40NzJoNC44MzFsNC4xMjUtMTYuMTg3aC00LjEyNWwtMi42OTkgMTAuNjM3aC0uMjI2bC0yLjctMTAuNjM3aC00LjAzOWwtMi42OTkgMTAuNjM3aC0uMjI2bC0yLjctMTAuNjM3Wm02Ny41MTkgMHYxNi4xOTFoMy45NjlWODAuMTY4Wk0yNS43MSA4My4xODRjMi4yMjMgMCAzLjY1MiAxLjU4NiAzLjk2OSAzLjY0OGgtOC4yNTRjLjQ3Ni0yLjA2MiAxLjkwNi0zLjY0OCA0LjI4NS0zLjY0OFptNTguNjI1IDBjMi4yMjMgMCAzLjY0OCAxLjU4NiAzLjk2OSAzLjY0OEg4MC4wNWMuNDc2LTIuMDYyIDEuOTAyLTMuNjQ4IDQuMjg1LTMuNjQ4Wm00Mi4xMzcgMTAuMDU4YTEuNTM2IDEuNTM2IDAgMCAwLTEuNDMuOTMgMS41MzIgMS41MzIgMCAwIDAgMS45ODggMi4wMTZjLjU3NC0uMjM1Ljk1LS43OTMuOTUtMS40MTVhMS40OCAxLjQ4IDAgMCAwLTEuNTA4LTEuNTMxWm0tLjA5OC4yMzhhMS4yOSAxLjI5IDAgMCAxIDEuMzcxIDEuMjkzIDEuMjQgMS4yNCAwIDAgMS0xLjI3MyAxLjI5NyAxLjI5MyAxLjI5MyAwIDAgMS0xLjMyLTEuMjQ2IDEuMjk0IDEuMjk0IDAgMCAxIDEuMjIyLTEuMzQ0Wm0tLjQ4OC40ODV2MS41OTdoLjIzNHYtLjU1NGguMjAzbC41NTEuNTU1aC4yOTdsLS41NS0uNTU1YS41MTguNTE4IDAgMCAwIC4zNDctLjkwMy41Ni41NiAwIDAgMC0uNDAzLS4xNFptLjc1LjIzNGMuMTUyLjAxMi4yNzMuMTQuMjczLjI5NyAwIC4xNzItLjEwNS4yNzctLjM0LjI3N2gtLjQ0NVY5NC4yaC40NDVhLjE5LjE5IDAgMCAxIC4wNjcgMFptMCAwIiBzdHlsZT0ic3Ryb2tlOm5vbmU7ZmlsbC1ydWxlOm5vbnplcm87ZmlsbDojMWQyNTJjO2ZpbGwtb3BhY2l0eToxIi8+PC9zdmc+Cg==" alt=""><strong>New Relic</strong><span>APM & metrics</span><small data-provider-state>Connect →</small></button></div>
       <section class="card" id="connection-health" hidden><div class="integration-title"><h2 id="active-provider-title">Monitoring</h2><span id="prom-status" class="chip tone-muted">Loading</span></div><p id="prom-facts"></p><div class="actions"><button class="btn primary" id="check-prom" disabled>Verify metrics</button><button class="btn" data-admin data-setup="source-setup">Edit connection</button><button class="btn" data-view="services">Manage services</button></div><p id="prom-check-result" class="inline-note" role="status"></p></section>
       <details class="card setup-section" id="source-setup" data-admin hidden><summary>Connect monitoring</summary><div class="setup-body">
-      <form id="source-form"><div class="form-grid"><div hidden><label class="field" for="source-provider">Provider</label><select id="source-provider"><option value="prometheus">Prometheus</option><option value="grafana">Grafana Cloud Metrics</option><option value="datadog">Datadog</option><option value="dynatrace">Dynatrace</option><option value="newrelic">New Relic</option></select></div><div style="grid-column:1/-1"><label class="field" id="source-endpoint-label" for="source-url">Endpoint</label><input id="source-url" type="url" required placeholder="http://localhost:9090"><select id="source-region" hidden aria-label="Provider region"></select><p class="hint" id="source-url-hint">Use the Prometheus server URL, reachable from CoRCA.</p></div></div>
-      <details class="more" id="source-auth"><summary id="source-auth-title">Authentication (optional)</summary><div class="setup-body">
+      <form id="source-form" class="setup-flow"><div class="form-grid"><div hidden><label class="field" for="source-provider">Provider</label><select id="source-provider"><option value="prometheus">Prometheus</option><option value="grafana">Grafana Cloud Metrics</option><option value="datadog">Datadog</option><option value="dynatrace">Dynatrace</option><option value="newrelic">New Relic</option></select></div><div style="grid-column:1/-1"><label class="field" id="source-endpoint-label" for="source-url">Endpoint</label><input id="source-url" type="url" required placeholder="http://localhost:9090"><select id="source-region" hidden aria-label="Provider region"></select><p class="hint" id="source-url-hint">Use the Prometheus server URL, reachable from CoRCA.</p></div></div>
+      <details class="more setup-extra" id="source-auth"><summary id="source-auth-title">Authentication (optional)</summary><div class="setup-body">
       <div class="form-grid" id="source-direct-credentials"><div id="source-direct-token-field"><label class="field" id="source-token-label" for="source-token">Token / password (optional)</label><input id="source-token" type="password" autocomplete="off" maxlength="8192"><p class="hint">Saved privately on this deployment. Never included in workspace exports.</p></div><div id="source-direct-app-field" hidden><label class="field" for="source-direct-app-key">Application key</label><input id="source-direct-app-key" type="password" autocomplete="off" maxlength="8192"></div>
       <div id="source-user-field"><label class="field" id="source-username-label" for="source-username">Username (optional, for basic auth)</label><input id="source-username" type="text" autocomplete="off"></div><div id="source-account-field" hidden><label class="field" for="source-account">Account ID</label><input id="source-account" type="number" min="1" step="1"></div></div>
       <label class="check"><input id="source-use-env" type="checkbox">Use server environment variables (advanced)</label>
       <div class="form-grid" id="source-credentials" hidden><div><label class="field" for="source-token-env">Credential variable name</label><input id="source-token-env" type="text" placeholder="CORCA_TELEMETRY_PROMETHEUS_TOKEN" pattern="CORCA_TELEMETRY_[A-Za-z0-9_]+"></div><div id="source-app-key-field" hidden><label class="field" for="source-app-key">Application-key variable name</label><input id="source-app-key" type="text" placeholder="CORCA_TELEMETRY_DATADOG_APP_KEY" pattern="CORCA_TELEMETRY_[A-Za-z0-9_]+"></div></div>
 </div></details>
-      <details class="more" id="source-metric-settings"><summary>Metric settings (optional)</summary><div class="setup-body"><p class="hint">Example queries are prefilled. Adjust them here if discovery finds no services or your metric names differ.</p>      <div class="form-grid"><div><label class="field" for="source-label">Service label or dimension</label><input id="source-label" type="text" required value="service" pattern="[a-zA-Z_][a-zA-Z0-9_.\-]*"><p class="hint">Queries must return one series per service, grouped by this label.</p></div><div><label class="field" for="source-step">Metric resolution</label><select id="source-step"><option value="5">5 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select><p class="hint">Coarser metrics require longer diagnosis windows.</p></div></div>
+      <details class="more setup-extra" id="source-metric-settings"><summary>Metric settings (optional)</summary><div class="setup-body">      <div class="form-grid"><div><label class="field" for="source-label">Service label or dimension</label><input id="source-label" type="text" required value="service" pattern="[a-zA-Z_][a-zA-Z0-9_.\-]*"><p class="hint">Queries must return one series per service, grouped by this label.</p></div><div><label class="field" for="source-step">Metric resolution</label><select id="source-step"><option value="5">5 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select><p class="hint">Coarser metrics require longer diagnosis windows.</p></div></div>
       <label class="field" for="source-queries">Service metric queries (JSON)</label><textarea id="source-queries" required spellcheck="false"></textarea><p class="hint" id="source-query-hint">Adapt the examples to your metric names and labels. Add latency and error metrics when available.</p>
-      <details class="more" style="margin-top:12px"><summary>Administrator connection notes</summary><label class="field" for="source-alert-method">Automatic alert ranking method</label><select id="source-alert-method"><option value="baro">BARO</option><option value="circa">CIRCA</option></select><p class="hint">Enable BARO with manual sensitivity, or load compatible calibration for the selected alert method.</p><p class="hint" id="source-admin-note">For a remote private endpoint, allow its hostname with CORCA_ALLOWED_SOURCE_HOSTS on the CoRCA server. Connections use read-only queries. Query URLs must not contain credentials.</p></details>
+      <details class="more" style="margin-top:12px"><summary>Administrator connection notes</summary><label class="field" for="source-alert-method">Automatic alert ranking method</label><select id="source-alert-method"><option value="baro">BARO</option><option value="circa">CIRCA</option></select><p class="hint">Enable BARO with manual sensitivity, or load compatible calibration for the selected alert method.</p><p class="hint" id="source-admin-note">Use read-only queries. Enter credentials in Authentication.</p></details>
 <button class="btn" id="download-source" type="button">Download source file</button></div></details>
-      <details class="more"><summary>Connection not working?</summary><p class="hint">Use an endpoint reachable from the CoRCA server. In Docker, host.docker.internal reaches a backend on your host. An administrator must allow private hostnames with CORCA_ALLOWED_SOURCE_HOSTS. Use read-only API credentials for your provider. Check query names and service labels if discovery returns no services.</p></details><p class="inline-note" id="source-replace-note" hidden>Reconnecting replaces the active source and clears sensitivity.</p>
+      <details class="more setup-extra"><summary>Connection troubleshooting</summary><ul class="setup-notes"><li>Use an endpoint CoRCA can reach. In Docker, use <code>host.docker.internal</code> for a provider on your host.</li><li>Allow private hostnames with <code>CORCA_ALLOWED_SOURCE_HOSTS</code> and use read-only provider credentials.</li><li>If discovery finds no services, check the metric queries and service label.</li></ul></details><p class="inline-note" id="source-replace-note" hidden>Reconnecting replaces the active source and clears sensitivity.</p>
       <div class="actions"><button class="btn primary" id="connect-source" type="submit">Verify & connect</button></div><p class="error" id="source-error" role="alert"></p><p class="inline-note" id="source-success" role="status"></p></form></div></details>
-      <details class="card setup-section" id="otel-setup"><summary>Using OpenTelemetry or an agent?</summary><div class="setup-body"><p>Keep your existing Datadog, Dynatrace, or New Relic instrumentation and select that provider above. For vendor-neutral instrumentation, send OpenTelemetry metrics through a Collector into Prometheus or Grafana Cloud, then connect that query backend.</p><p>Set a distinct <code>service.name</code> for each application. CoRCA reads historical metric queries; it is not an OTLP ingest endpoint or a logs/traces backend.</p><pre class="snippet"># Application environment (adapt the Collector address)
-OTEL_SERVICE_NAME=payments
+      <details class="card setup-section" id="otel-setup">
+        <summary>OpenTelemetry and monitoring agents</summary>
+        <div class="setup-body">
+          <div class="two telemetry-options">
+            <section><h3>Existing provider</h3><p>Choose your current metrics provider above.</p></section>
+            <section><h3>OpenTelemetry</h3><p>Send metrics through a Collector to Prometheus or Grafana Cloud. Select that backend above.</p></section>
+          </div>
+          <details class="more telemetry-example">
+            <summary>App configuration example</summary>
+            <p class="hint">Use a unique service name and your Collector’s address.</p>
+            <pre class="snippet">OTEL_SERVICE_NAME=payments
 OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector’s metrics pipeline and a durable metrics backend. If Prometheus labels differ from service.name, choose the actual query label above.</p><a href="https://opentelemetry.io/docs/collector/configuration/" target="_blank" rel="noopener">OpenTelemetry Collector setup ↗</a></div></details>
-      <section class="card setup-section connection-alerts"><div><h2>Automatic alerts</h2><p>Receive Alertmanager updates and start investigations.</p></div><button class="btn" type="button" data-view="alerts">Open Alerts</button></section>
-      <details class="card setup-section"><summary>Advanced: connect through the API</summary><div class="setup-body"><p>Call this deployment from a trusted client. If your administrator enabled API authentication, use the configured access gateway.</p><pre class="snippet" id="api-snippet"></pre><button class="btn" id="download-schema">Download API schema</button><p class="hint">Download the API schema for this deployment.</p></div></details>
+OTEL_METRIC_EXPORT_INTERVAL=15000</pre>
+            <a href="https://opentelemetry.io/docs/collector/configuration/" target="_blank" rel="noopener">Collector configuration guide ↗</a>
+          </details>
+        </div>
+      </details>
+      <details class="card setup-section">
+        <summary>API access</summary>
+        <div class="setup-body setup-flow">
+          <button class="btn" id="download-schema">Download API schema</button>
+          <details class="more setup-extra">
+            <summary>Example request</summary>
+            <pre class="snippet" id="api-snippet"></pre>
+            <p class="hint">Use a trusted client and your configured access gateway.</p>
+          </details>
+        </div>
+      </details>
     </section>
     <section id="view-quality" class="page" hidden aria-labelledby="quality-title">
-      <div class="pagehead"><div><h1 id="quality-title">Evaluations</h1><p>Review diagnosis accuracy, confirmed causes, and anomaly detection.</p></div><button class="btn" id="quality-refresh" type="button">Refresh</button></div>
-      <p class="inline-note">Measure diagnosis quality using confirmed outcomes and published benchmark results.</p>
-      <p class="error" id="quality-error" role="alert"></p><section id="outcome-evaluations" aria-label="Confirmed incident evaluations"></section><details class="ref-published" id="quality-reports-panel" open><summary>Evaluation history</summary><p class="hint">Previous published runs in this workspace. Expand a report for measurements, checks, and provenance. Runs with per-incident evidence also appear in the dashboard run selector.</p><div id="quality-runs" role="region" aria-label="Published diagnosis evaluations"></div><button class="btn" type="button" id="quality-older" hidden>Load earlier runs</button>
-      <details class="card setup-section" id="quality-pipeline-tools" data-admin><summary>Publish pipeline results</summary><div class="setup-body"><p>Run the committee workflow with <code>python -m scripts.defense evaluate</code>, or use <code>python -m scripts.defense demo</code> for the synthetic walkthrough. Both create a separate review workspace and prepared reports.</p><p>Publish a report from the workflow’s <code>reports/</code> folder below, or use automated delivery.</p><p>Use <code>python -m backend.quality pilot</code> to summarize an existing confirmed-incident assessment. Use <code>python -m backend.quality publish</code> with a separate evaluation publisher token for automated delivery.</p><p class="hint">A deployment administrator configures CORCA_EVALUATION_TOKEN_FILE or CORCA_EVALUATION_TOKEN. This token can publish summaries only. It cannot read incidents, change settings, or deliver alerts. The operations guide includes the pipeline commands.</p>
-      <form id="quality-upload-form"><label class="field" for="quality-file">Or publish a prepared summary</label><input type="file" id="quality-file" accept=".json,application/json" required><p class="hint">Prepared diagnosis evaluation JSON, up to 100 KB. Include counts, test scope, and limitations. No credentials, logs, or incident identities. Published summaries are visible to the whole team and cannot be edited.</p><button class="btn primary" type="submit" id="quality-publish">Publish summary</button><p class="inline-note" id="quality-published" role="status"></p></form></div></details></details>
+      <div class="pagehead"><div><h1 id="quality-title">Evaluations</h1></div><button class="btn" id="quality-refresh" type="button">Refresh</button></div>
+      <p class="error" id="quality-error" role="alert"></p><section id="outcome-evaluations" aria-label="Confirmed incident evaluations"></section><details class="ref-published" id="quality-reports-panel"><summary>Evaluation history</summary><div id="quality-runs" role="region" aria-label="Published diagnosis evaluations"></div><button class="btn" type="button" id="quality-older" hidden>Load earlier runs</button>
+      <details class="card setup-section" id="quality-pipeline-tools" data-admin>
+        <summary>Publish pipeline results</summary>
+        <div class="setup-body setup-flow">
+          <form id="quality-upload-form">
+            <label class="field" for="quality-file">Evaluation report (JSON)</label>
+            <input type="file" id="quality-file" accept=".json,application/json" required aria-describedby="quality-file-help">
+            <p id="quality-file-help" class="hint">Choose a summary from <code>reports/</code>, up to 100 KB. Published reports are permanent and visible to the team. Exclude credentials, logs, and incident identities.</p>
+            <div class="actions"><button class="btn primary" type="submit" id="quality-publish">Publish summary</button></div>
+            <p class="inline-note" id="quality-published" role="status"></p>
+          </form>
+          <details class="more setup-extra">
+            <summary>Pipeline commands</summary>
+            <dl class="ref-facts">
+              <dt>Recorded data</dt><dd><code>python -m scripts.defense evaluate --help</code></dd>
+              <dt>Demo</dt><dd><code>python -m scripts.defense demo --help</code></dd>
+            </dl>
+          </details>
+        </div>
+      </details></details>
     </section>
     <section id="view-about" class="page" hidden aria-labelledby="about-title">
       <div class="pagehead"><div>
         <h1 id="about-title">About CoRCA</h1>
-        <p>Concurrent Root Cause Analysis helps on-call teams decide where to investigate when a microservice incident starts.</p>
+        <p>Concurrent root cause analysis for microservice incidents.</p>
       </div><span class="chip tone-muted">Version __CORCA_APP_VERSION__ · Beta</span></div>
       <div class="home-columns">
         <section class="card" aria-labelledby="about-investigation">
           <h2 id="about-investigation">How CoRCA investigates</h2>
-          <p>CoRCA compares service metrics before and after the incident starts. Choose BARO to rank services by unusual metric changes, or use calibrated CIRCA to account for service dependencies.</p>
-          <p>Diagnosis results show candidate causes, supporting evidence, and gaps in coverage. Use the evidence to decide what to check first and confirm the cause independently.</p>
+          <p>BARO ranks unusual metric changes. Calibrated CIRCA accounts for service dependencies. Use the evidence to verify candidate causes.</p>
           <div class="actions">
             <a class="btn primary" href="/app?view=diagnoses" data-view="diagnoses">Open diagnoses</a>
             <a class="btn" href="/app?view=quality" data-view="quality">View evaluations</a>
@@ -654,7 +703,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
         <div class="home-aside">
           <section class="card">
             <h2>Workspace</h2>
-            <p>CoRCA is a self-hosted beta for a single trusted team. Connect a metrics provider to run diagnoses, or upload a log file to investigate recurring errors on its own.</p>
+            <p>Self-hosted beta for one trusted team.</p>
             <div class="actions">
               <a class="btn" href="/app?view=integrations" data-view="integrations">Open setup</a>
               <a class="btn" href="/app?view=logs" data-view="logs">Analyze logs</a>
@@ -670,26 +719,12 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
         </div>
       </div>
     </section>
-    <section id="view-team" class="page" hidden aria-labelledby="team-title">
-      <div class="pagehead"><div><h1 id="team-title">Team & access</h1><p>Manage who can investigate and who can change this workspace.</p></div></div>
-      <section class="card" id="team-enable" hidden><h2>Enable individual access</h2><p>Create your first administrator on the deployment host. This immediately requires everyone to sign in.</p><pre class="snippet">docker compose exec corca python -m backend.access bootstrap-admin \
-  --db /var/lib/corca/corca.db \
-  --username your.name</pre><p class="hint">You will be prompted for a password of at least 15 characters. Remote access requires HTTPS. Configure a separate CORCA_API_TOKEN for Alertmanager before switching.</p><p>Without individual access, everyone with workspace access can change settings. Actions cannot be attributed to a person.</p><button class="btn" type="button" id="team-check-access">Check access setup</button></section>
-      <div id="team-enabled" hidden>
-        <section class="card"><h2>Your account</h2><p id="team-identity"></p><button class="btn" type="button" id="team-change-password">Change password</button></section>
-        <div data-admin><section class="card setup-section"><h2>People</h2><p>Responders investigate incidents and read shared results. Administrators also manage connections, services, sensitivity, and team access.</p><div id="team-users"></div><details class="more setup-section"><summary>Add a person</summary><form id="team-user-form"><label class="field" for="team-username">Username</label><input type="text" id="team-username" autocomplete="off" minlength="3" maxlength="64" pattern="[a-z0-9][a-z0-9._\-]{2,63}" required><p class="hint">3–64 lowercase letters, numbers, dots, underscores, or hyphens.</p><label class="field" for="team-password">Initial password</label><input type="password" id="team-password" autocomplete="new-password" minlength="15" maxlength="256" required><label class="field" for="team-role">Role</label><select id="team-role"><option value="responder">Responder</option><option value="administrator">Administrator</option></select><div class="actions"><button class="btn primary" id="team-add" type="submit">Add person</button></div><p class="hint">Share the initial password privately. They can change it after signing in.</p></form></details></section>
-        <section class="card setup-section"><div class="integration-title"><h2>Activity</h2><button class="btn quiet" id="team-refresh" type="button">Refresh</button></div><p class="hint">Account activity and successful configuration changes. Passwords and provider credentials are excluded.</p><div id="team-audit"></div><button class="btn" type="button" id="team-older" hidden>Load earlier activity</button></section></div>
-        <form class="card setup-section" id="team-password-form" hidden><h2 id="team-password-title">Change password</h2><div id="team-current-field"><label class="field" for="team-current-password">Current password</label><input type="password" id="team-current-password" autocomplete="current-password" maxlength="256"></div><label class="field" for="team-new-password">New password</label><input type="password" id="team-new-password" autocomplete="new-password" minlength="15" maxlength="256" required><div class="actions"><button class="btn primary" id="team-save-password" type="submit">Save password</button><button class="btn" id="team-cancel-password" type="button">Cancel</button></div><p class="hint">Saving signs this person out of all sessions.</p></form>
-      </div><p class="error" id="team-error" role="alert"></p><p class="inline-note" id="team-result" role="status"></p>
-    </section>
-
-
   </main>
 </div>
 
 <dialog id="help-drawer" aria-labelledby="help-drawer-title"><div class="drawer-header"><h2 id="help-drawer-title">Ask CoRCA</h2><button class="btn quiet" type="button" id="help-close" aria-label="Close Ask CoRCA">✕</button></div><div class="drawer-body"><p class="hint" id="help-context"></p>    <section id="view-guide" class="page" hidden aria-labelledby="guide-title">
-      <div class="pagehead"><div><h1 id="guide-title">Ask CoRCA</h1><p>Get help with setup, alerts, and understanding your results.</p></div><button class="btn quiet" id="help-clear" type="button">Clear chat</button></div>
-      <section class="card"><div class="integration-title"><h2>Your platform guide</h2><span class="chip tone-muted" id="help-mode">Loading help…</span></div><p class="hint" id="help-privacy">Don’t include passwords, API keys, or sensitive incident data.</p>
+      <div class="pagehead"><div><h1 id="guide-title">Ask CoRCA</h1></div><button class="btn quiet" id="help-clear" type="button">Clear chat</button></div>
+      <section class="card"><div class="integration-title"><span class="chip tone-muted" id="help-mode">Loading help…</span></div><p class="hint" id="help-privacy">Don’t include passwords, API keys, or sensitive incident data.</p>
         <div class="quick" id="help-suggestions"><button type="button">Where do I start?</button><button type="button">How do I connect alerts?</button><button type="button">What does partly explained mean?</button><button type="button">How do I upload logs?</button></div>
         <div id="help-chat" tabindex="0" role="log" aria-label="Help conversation" aria-live="polite" aria-relevant="additions"></div>
         <form id="help-form"><label class="field" for="help-question">Your question</label><textarea id="help-question" maxlength="2000" rows="3" placeholder="How can I use CoRCA to investigate an incident?" required aria-describedby="help-privacy"></textarea><div class="actions"><button class="btn primary" id="help-send" type="submit" aria-label="Send question" disabled>↑</button><p class="inline-note" id="help-progress" role="status"></p></div></form><p class="error" id="help-error" role="alert"></p>
@@ -1019,7 +1054,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     $("diagnosis-setup-action").onclick = () => navigate(needsSource ? "integrations" : "services");
   }
 
-  const views = ["overview", "diagnoses", "alerts", "logs", "services", "integrations", "guide", "team", "quality", "about"];
+  const views = ["overview", "diagnoses", "alerts", "logs", "services", "integrations", "guide", "quality", "about"];
   function navigate(view, updateURL = true) {
     if (!views.includes(view)) view = "overview";
     if (view === "guide") { openHelp(); return; }
@@ -1028,11 +1063,11 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     helpOriginView = view;
     for (const name of views) $("view-" + name).hidden = view !== name;
     document.querySelectorAll(".sidebar [data-view], .context-tabs [data-view]").forEach(link => {
-      if (link.dataset.view === view || ["services","team"].includes(view) && link.closest(".sidebar") && link.dataset.view === "integrations") link.setAttribute("aria-current", "page");
+      if (link.dataset.view === view || view === "services" && link.closest(".sidebar") && link.dataset.view === "integrations") link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
-    const names = {overview:"Home",diagnoses:"Diagnoses",alerts:"Alerts",logs:"Log analysis",services:"Services & sensitivity",integrations:"Connect & verify",quality:"Evaluations",team:"Team & access",about:"About CoRCA"};
-    $("breadcrumb-group").textContent = (["integrations","services","team"].includes(view) ? "Settings" : view === "quality" ? "Quality" : view === "about" ? "Product" : "Investigate")+" /";
+    const names = {overview:"Home",diagnoses:"Diagnoses",alerts:"Alerts",logs:"Log analysis",services:"Services & sensitivity",integrations:"Connect & verify",quality:"Evaluations",about:"About CoRCA"};
+    $("breadcrumb-group").textContent = (["integrations","services"].includes(view) ? "Settings" : view === "quality" ? "Quality" : view === "about" ? "Product" : "Investigate")+" /";
     $("breadcrumb-page").textContent = names[view];
     if (changed) window.scrollTo({top:0,behavior:"instant"});
     if (changed && updateURL && view === "logs") $("logs-title").focus({preventScroll:true});
@@ -1043,7 +1078,6 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     if(view === "diagnoses" && !selected && config?.prometheus && config.methods.length && !topologyDirty){$("new-form").hidden=false;$("new-btn").setAttribute("aria-expanded","true");$("new-btn").textContent="Hide form";if(!$("started").value)setStarted(Math.max(5,Math.ceil((integration?.minimum_window_seconds || 60)/60)+1));}
     if(view === "alerts") refreshAlerts();
     if(view === "overview") loadHomeAlerts();
-    if(view === "team") loadTeam();
     if(view === "quality") loadQuality();
   }
   function restoreLocation() {
@@ -1072,30 +1106,33 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
   $("refresh-btn").addEventListener("click", refresh);
   const needsAttention = job => job.status === "failed" || job.status === "done" && ["warn", "bad"].includes(statusOf(job).tone);
   function nextWorkspaceStep(configuration, metadata, dirty) {
-    if (!configuration?.prometheus) return {title:"Connect your monitoring", description:"Choose your metrics provider and connect the backend your team already uses.", action:"Choose a metrics adapter", view:"integrations", complete:0};
-    if (!metadata) return {title:"Review workspace setup", description:"Connection details are unavailable. Reload the connection settings before changing setup.", action:"Review connection", view:"integrations", complete:1};
-    if (dirty || metadata?.prometheus.topology !== "custom") return {title:dirty ? "Save your service changes" : "Confirm your service scope", description:"Select the services to investigate and save which services call each other.", action:"Review services & dependencies", view:"services", complete:1};
-    if (!configuration.methods.length) return {title:"Set investigation sensitivity", description:"Start with a manual BARO threshold, or use an existing calibration that matches this environment.", action:"Set sensitivity", view:"services", complete:2};
-    return {title:"Ready to investigate", description:"Enter when the incident began. CoRCA will compare your connected metrics and save the findings for review.", action:"New diagnosis", view:"diagnoses", complete:3};
+    if (!configuration?.prometheus) return {title:"Connect your monitoring", description:"Connect a metrics provider to start.", action:"Choose a metrics adapter", view:"integrations", complete:0};
+    if (!metadata) return {title:"Review workspace setup", description:"Reload the connection settings to check its status.", action:"Review connection", view:"integrations", complete:1};
+    if (dirty || metadata?.prometheus.topology !== "custom") return {title:dirty ? "Save your service changes" : "Confirm your service scope", description:"Select services and save their dependencies.", action:"Review services & dependencies", view:"services", complete:1};
+    if (!configuration.methods.length) return {title:"Set investigation sensitivity", description:"Set a BARO threshold or load matching calibration.", action:"Set sensitivity", view:"services", complete:2};
+    return {title:"Ready to investigate", description:"Enter the incident start to compare metrics before and after.", action:"New diagnosis", view:"diagnoses", complete:3};
   }
   function renderOverview() {
     const next = nextWorkspaceStep(config, integration, topologyDirty);
-    $("next-action").hidden = next.complete === 3;
-    $("overview-new").hidden = next.complete !== 3;
+    const showHistory = next.complete === 3 && jobs.length > 0;
+    const needsAdmin = next.complete !== 3 && sessionInfo?.user?.role === "responder";
+    $("next-action").hidden = showHistory;
+    $("home-history").hidden = !showHistory;
     $("next-action-title").textContent = next.title;
-    $("next-action-description").textContent = sessionInfo?.user?.role === "responder" ? "Ask an administrator to complete the workspace setup before starting investigations." : next.description;
+    $("next-action-description").textContent = needsAdmin ? "Ask an administrator to finish setup." : next.description;
     $("next-action-button").textContent = next.action;
-    $("next-action-button").disabled = !config || sessionInfo?.user?.role === "responder";
+    $("next-action-button").disabled = !config || needsAdmin;
     $("next-action-button").onclick = () => {
       if (next.complete === 3) { openForm(); return; }
       navigate(next.view);
     };
-    renderHomePanels();
+    const prom=integration?.prometheus;
+    $("home-status").replaceChildren(h("span",{},prom?.configured ? providerName(integration.provider)+" configured" : config?.prometheus ? "Monitoring configured · connection details unavailable" : "Monitoring not configured"),h("span",{},prom?.service_count ? `${prom.service_count} services in scope` : prom?.configured ? "Service scope: all matching" : config?.prometheus ? "Service scope unavailable" : "No saved service scope"));
+    if (!showHistory) return;
     const box = $("recent-jobs");
-    if (!jobs.length) { box.replaceChildren(h("div",{class:"empty"},"No diagnoses yet.")); return; }
     box.replaceChildren(h("div",{class:"table-wrap"},h("table",{},h("caption",{class:"sr"},"Five most recent diagnoses"),h("thead",{},h("tr",{},["Diagnosis","Incident start","Method","Top candidate","Status"].map(t=>h("th",{scope:"col"},t)))),h("tbody",{},jobs.slice(0,5).map(job=>h("tr",{},h("td",{},h("button",{type:"button",class:"link-button mono",onclick:()=>select(job.id,true)},job.id.slice(0,8))),h("td",{},fmtTime(job.inject_time)),h("td",{},job.method.toUpperCase()),h("td",{class:"mono"},job.result?.root_causes?.[0] || "—"),h("td",{},chip(statusOf(job)))))))));
   }
-  let homeAlerts = null, homeAlertsSequence = 0, homeAlertsTimer = null;
+  let homeAlertsSequence = 0, homeAlertsTimer = null;
   async function loadHomeAlerts() {
     clearTimeout(homeAlertsTimer);
     if($("view-overview").hidden || document.hidden)return;
@@ -1103,32 +1140,14 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     try {
       const result=await api("/v1/alerts?status=firing");
       if(sequence!==homeAlertsSequence || $("shell").hidden)return;
-      homeAlerts=result;renderOverview();
+      const {firing,last_external_at}=result.delivery;
+      $("nav-alert-count").hidden=!firing;$("nav-alert-count").textContent=String(firing);
+      $("home-alert-status").textContent=last_external_at ? `Alertmanager · ${firing} firing · last delivery ${fmtTime(last_external_at)}` : "Alertmanager · no external delivery confirmed";
     } catch(error) {
       if(error.status===401)return;
-      if(sequence===homeAlertsSequence) {homeAlerts=null;$("home-alert-attention").hidden=false;$("home-alert-attention").replaceChildren(h("h2",{},"Alert status unavailable"),h("p",{},error.message),h("button",{class:"link-button",type:"button",onclick:loadHomeAlerts},"Try again"));}
+      if(sequence===homeAlertsSequence) {$("nav-alert-count").hidden=true;$("home-alert-status").replaceChildren("Alert status unavailable. ",h("button",{class:"link-button",type:"button",onclick:loadHomeAlerts},"Try again"));}
     }
     if(sequence===homeAlertsSequence && !$("view-overview").hidden)homeAlertsTimer=setTimeout(loadHomeAlerts,30000);
-  }
-  function renderHomePanels() {
-    const prom=integration?.prometheus;
-    $("home-status").replaceChildren(h("span",{},prom?.configured ? providerName(integration.provider)+" configured" : config?.prometheus ? "Monitoring configured · connection details unavailable" : "Monitoring not configured"),h("span",{},prom?.service_count ? `${prom.service_count} services in scope` : prom?.configured ? "Service scope: all matching" : config?.prometheus ? "Service scope unavailable" : "No saved service scope"));
-    const delivery=homeAlerts?.delivery;
-    const count=delivery?.firing || 0;
-    $("nav-alert-count").hidden=!count;$("nav-alert-count").textContent=String(count);
-    if(homeAlerts) {
-      const alertBox=$("home-alert-attention");alertBox.hidden=!delivery.last_external_at && !config?.prometheus;alertBox.className="card"+(count ? " alert-attention" : "");
-      alertBox.replaceChildren(h("span",{class:"chip tone-"+(count ? "bad" : "muted")},count ? "Firing" : delivery.last_external_at ? "Last reported state" : "Setup"),h("h2",{style:"margin-top:12px"},count ? `${count} alert${count===1 ? "" : "s"} firing` : delivery.last_external_at ? "No firing alerts reported" : "Connect your alerts"),h("p",{},count ? homeAlerts.alerts.slice(0,2).map(alert=>alert.name+" · "+alert.service).join("; ") : delivery.last_external_at ? "Last delivery "+fmtTime(delivery.last_external_at)+". States follow Alertmanager updates." : "Receive Alertmanager updates and follow linked investigations."),h("button",{class:"link-button",type:"button",onclick:()=>navigate("alerts")},count || delivery.last_external_at ? "View alerts" : "Open alert setup"));
-    }
-    const latest=jobs[0], diagnosisBox=$("home-diagnosis-attention");diagnosisBox.hidden=!latest;
-    if(latest){ const state=statusOf(latest);diagnosisBox.replaceChildren(chip(state),h("h2",{style:"margin-top:12px"},"Latest diagnosis · "+latest.id.slice(0,8)),h("p",{},latest.result?.root_causes?.length ? latest.result.root_causes.length+" candidate cause"+(latest.result.root_causes.length===1 ? "" : "s")+" · "+(latest.result.unexplained_services?.length || 0)+" unexplained service"+(latest.result.unexplained_services?.length===1 ? "" : "s")+"." : state.text || "Review the latest investigation."),h("button",{class:"link-button",type:"button",onclick:()=>select(latest.id,true)},active(latest) ? "Follow investigation" : "Review results"));}
-    $("home-activity-title").textContent=count || nextWorkspaceStep(config,integration,topologyDirty).complete<3 || latest?.status==="failed" || latest?.result?.root_causes?.length ? "Needs attention" : "Workspace activity";
-    const sourceBox=$("home-sources");sourceBox.replaceChildren(h("h2",{},"Data sources"),h("p",{},prom?.configured ? providerName(integration.provider) : config?.prometheus ? "Monitoring configured · details unavailable" : "No monitoring provider connected"),h("p",{class:"hint"},verified ? "Metrics verified "+fmtTime(verified.checked_at) : prom?.configured ? "Configured · verify metrics to check current access" : "Choose your provider to get started."),h("p",{},delivery?.last_external_at ? "Alertmanager · last delivery "+fmtTime(delivery.last_external_at) : "Alertmanager · no external delivery confirmed"),h("button",{class:"link-button",type:"button",onclick:()=>navigate("integrations")},"Manage connection"));
-    const steps=[{done:!!config?.prometheus,label:"Connect monitoring"},{done:!topologyDirty && prom?.topology==="custom",label:"Save services & dependencies"},{done:!!config?.methods.length,label:"Set investigation sensitivity"}];
-    const done=steps.filter(step=>step.done).length;
-    const previousSteps=$("home-setup").querySelector(".home-setup-steps");
-    const stepsOpen=previousSteps?.dataset.completed===String(done)?previousSteps.open:done<3;
-    $("home-setup").replaceChildren(h("div",{class:"integration-title"},h("h2",{},"Setup"),h("span",{class:"hint"},`${done} of 3 done`)),h("progress",{class:"setup-progress",max:3,value:done,"aria-label":`${done} of 3 required setup steps complete`}),h("details",{class:"home-setup-steps",open:stepsOpen,"data-completed":String(done)},h("summary",{},done===3?"Completed setup":"Setup checklist"),h("ul",{class:"setup-list"},...steps.map(step=>h("li",{class:step.done ? "" : "pending"},icon(step.done ? "check" : "clock"),step.label)))));
   }
   async function loadIntegrations() {
     try { integration = await api("/v1/integrations"); $("connection-metadata-error").textContent=""; renderIntegrations(); renderOverview(); }
@@ -1180,7 +1199,12 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     const url = URL.createObjectURL(new Blob([content], {type: "application/json"}));
     const a = h("a",{href:url,download:name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  $("copy-alert").addEventListener("click",async()=>{if (!renderAlertConfiguration()) return; try { await navigator.clipboard.writeText($("alert-snippet").textContent); toast("Receiver configuration copied. Route alerts to corca in Alertmanager."); } catch { toast("Select and copy the configuration above."); }});
+  $("copy-alert").addEventListener("click",async()=>{
+    if (!renderAlertConfiguration()) return;
+    const snippet=$("alert-snippet");
+    try { await navigator.clipboard.writeText(snippet.textContent); toast("Receiver configuration copied."); }
+    catch { snippet.closest("details").open=true; toast("Select and copy the receiver YAML."); }
+  });
   $("download-schema").addEventListener("click",async()=>{try { download("corca-openapi.json",JSON.stringify(await api("/openapi.json"),null,2)); } catch(e) { if(e.status!==401) toast(e.message); }});
 
   const providerName = provider => ({prometheus:"Prometheus",grafana:"Grafana Cloud Metrics",datadog:"Datadog",dynatrace:"Dynatrace",newrelic:"New Relic"}[provider] || "Telemetry source");
@@ -1399,7 +1423,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     $("select-reporting").disabled = !discovery?.checked_at;
     if (!discovery) {
       $("services-empty").querySelector("h2").textContent = config?.prometheus ? "Discover your reporting services" : "No services connected yet";
-      $("services-empty").querySelector("p").textContent = config?.prometheus ? "Your telemetry source is connected. Discover services to review metric coverage and choose which services to investigate." : "Services appear here after you connect a monitoring backend. You can then review metric coverage and save dependencies.";
+      $("services-empty").querySelector("p").textContent = config?.prometheus ? "Discover services to check metric coverage." : "Connect a metrics provider to discover services.";
       const action = $("services-empty").querySelector("button");
       action.textContent = config?.prometheus ? "Discover services" : "Connect telemetry";
       action.onclick = () => config?.prometheus ? discoverServices() : navigate("integrations");
@@ -1506,8 +1530,8 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     const incident=report.comparison?.incident_start;
     if(incident!=null && incident>=start && incident<=end)bars.append(h("div",{class:"log-incident","data-edge":(incident-start)/(end-start)>.7 ? "end" : "start",style:`left:${Math.max(0,Math.min(100,(incident-start)/(end-start)*100))}%`},h("span",{},"Incident start "+fmtClock(incident))));
     selectBucket(buckets.findIndex(bucket=>(bucket.errors || 0)===peak));
-    if(buckets.length===1){target.replaceChildren(h("section",{class:"log-chart"},h("h3",{},"Errors in this window"),h("p",{class:"hint"},"One time bucket recorded; no trend to compare."),readout));return;}
-    target.replaceChildren(h("section",{class:"log-chart"},h("h3",{},"Explore errors over time"),h("p",{class:"hint"},`${report.timeline_interval_seconds/60}-minute buckets · local time · peak ${peak} errors. Select a bar or use the slider for counts.`),bars,h("div",{class:"log-axis"},h("span",{},fmtClock(start)),h("span",{},fmtClock(end))),slider,readout));
+    if(buckets.length===1){target.replaceChildren(h("section",{class:"log-chart"},h("h3",{},"Errors in this window"),h("p",{class:"hint"},"One time bucket recorded."),readout));return;}
+    target.replaceChildren(h("section",{class:"log-chart"},h("h3",{},"Explore errors over time"),h("p",{class:"hint"},`${report.timeline_interval_seconds/60}-minute buckets · local time. Select a bar or use the slider.`),bars,h("div",{class:"log-axis"},h("span",{},fmtClock(start)),h("span",{},fmtClock(end))),slider,readout));
   }
   function renderLogReport(report) {
     $("logs-report").hidden = false;
@@ -1519,7 +1543,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     $("logs-services").replaceChildren(h("div", {class:"sec"}, h("h3", {}, "Services in this file"), logTable(["Service", "Entries", "Errors", "Warnings"], report.services.map(service => [service.name, service.entries, service.errors, service.warnings]))));
     const serviceMax=Math.max(1,...report.services.map(service=>service.errors || 0));
     const serviceBars=h("div",{},h("h3",{},"Error entries by service"),...[...report.services].sort((a,b)=>(b.errors||0)-(a.errors||0)||a.name.localeCompare(b.name)).slice(0,5).map(service=>h("div",{class:"service-error"},h("div",{class:"quality-bar-head"},h("span",{class:"mono"},service.name),h("strong",{},String(service.errors || 0))),h("div",{class:"quality-track",role:"img","aria-label":`${service.name}: ${service.errors || 0} errors`},h("div",{class:"quality-fill",style:`width:${(service.errors || 0)/serviceMax*100}%`})))));
-    if(report.services.length>5)serviceBars.append(h("p",{class:"hint"},`Showing 5 of ${report.services.length} services. Full counts below.`));
+    if(report.services.length>5)serviceBars.append(h("p",{class:"hint"},`Showing 5 of ${report.services.length} services.`));
     const serviceTable=$("logs-services").firstElementChild;$("logs-services").replaceChildren(serviceBars,h("details",{class:"more"},h("summary",{},"Exact service counts"),serviceTable));
     const patterns = h("div", {class:"sec"}, h("h3", {}, "Error & warning patterns"), h("p", {class:"hint"}, "Patterns normalize numbers and IDs. Excerpts keep the original text."));
     const morePatterns=h("details",{class:"more"},h("summary",{},`More patterns · ${Math.max(0,report.patterns.length-3)}`));
@@ -1532,7 +1556,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
       (index<3?patterns:morePatterns).append(h("article", {class:"sec"}, h("h3", {}, `${pattern.level} · ${pattern.count} ${pattern.count === 1 ? "entry" : "entries"}`), h("p", {class:"mono",style:"overflow-wrap:anywhere"}, pattern.pattern), h("p", {class:"hint"}, pattern.services.join(", ")), excerpts));
     }
     if(report.patterns.length>3)patterns.append(morePatterns);
-    if (!report.patterns.length) patterns.append(h("p", {}, "No recognized error or warning entries. This does not establish that the service was healthy."));
+    if (!report.patterns.length) patterns.append(h("p", {}, "No error or warning entries recognized."));
     $("logs-patterns").replaceChildren(patterns);
     $("logs-timeline-help").textContent = `${report.timestamped} timed entries · ${report.timeline_interval_seconds / 60}-minute buckets. Times use your browser’s timezone.`;
     $("logs-timeline").replaceChildren(report.timeline.length ? logTable(["Bucket start", "Entries", "Errors", "Warnings"], report.timeline.map(bucket => [fmtTime(bucket.start), bucket.entries, bucket.errors, bucket.warnings])) : h("p", {}, "No recognized timestamps; a timeline is unavailable."));
@@ -1557,7 +1581,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     logReport = null; $("logs-report").hidden = true;
     try {
       logReport = await api(`/v1/logs/analyze?${query}`, {method:"POST", headers:{"Content-Type":"text/plain; charset=utf-8"}, body:file});
-      renderLogReport(logReport); $("logs-options").classList.add("has-report"); $("logs-options").open=false; $("logs-progress").textContent = "Analysis complete. Download the report to keep it.";
+      renderLogReport(logReport); $("logs-options").classList.add("has-report"); $("logs-options").open=false; $("logs-progress").textContent = "Analysis complete.";
       $("logs-report").focus();
     } catch(error) { $("logs-error").textContent = error.message; $("logs-progress").textContent = ""; }
     finally { busy($("logs-analyze"), false); for (const id of ["logs-file", "logs-start", "logs-service"]) $(id).disabled = false; }
@@ -1567,39 +1591,77 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
 
   let alertsTimer = null, alertsSequence = 0, alertsSnapshot = "", alertsReceiver = null, alertsPaused = false, alertsQuery = "", pendingAlerts = null;
   function renderAlertConfiguration() {
-    if (alertsReceiver?.service_token_required && !alertsReceiver.service_token_configured) { $("copy-alert").disabled = true; $("alert-snippet").textContent = "Ask your deployment administrator to configure CORCA_API_TOKEN for Alertmanager delivery, then reload this page."; return false; }
-    if (!alertsReceiver) { $("copy-alert").disabled = true; $("alert-snippet").textContent = "Checking receiver configuration…"; return false; }
+    $("alerts-auth-help").textContent = "";
+    $("alerts-config-error").textContent = "";
+    $("alert-snippet").textContent = "";
+    $("copy-alert").disabled = true;
+    if (!alertsReceiver) {
+      $("alerts-auth-help").textContent = "Checking receiver configuration…";
+      return false;
+    }
+    if (alertsReceiver.service_token_required && !alertsReceiver.service_token_configured) {
+      $("alerts-config-error").textContent = "Ask your administrator to set CORCA_API_TOKEN, then refresh.";
+      return false;
+    }
     try {
       const url = new URL($("alerts-base-url").value);
       if (!["http:","https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw Error("Use an HTTP(S) CoRCA address without credentials, query parameters, or fragments.");
       const receiver = url.href.replace(/\/$/, "") + "/v1/alerts";
       const auth = alertsReceiver?.requires_auth ? "\n        http_config:\n          authorization:\n            type: Bearer\n            credentials_file: /etc/alertmanager/corca-token" : "";
       $("alert-snippet").textContent = `receivers:\n  - name: corca\n    webhook_configs:\n      - url: ${JSON.stringify(receiver)}\n        send_resolved: true${auth}`;
-      $("alerts-auth-help").textContent = alertsReceiver?.requires_auth ? "API authentication is enabled. Mount the Alertmanager service token at /etc/alertmanager/corca-token in Alertmanager; the console never exposes its value. Match any access-gateway requirements as well." : "This deployment does not require an API token. Use its private access path or HTTPS gateway.";
-      $("alerts-config-error").textContent = ""; $("copy-alert").disabled = false; return true;
-    } catch(error) { $("alerts-config-error").textContent = error.message; $("alert-snippet").textContent = ""; $("copy-alert").disabled = true; return false; }
+      $("alerts-auth-help").textContent = alertsReceiver.requires_auth ? "Mount the service token in Alertmanager at /etc/alertmanager/corca-token." : "";
+      $("copy-alert").disabled = false;
+      return true;
+    } catch(error) { $("alerts-config-error").textContent = error.message; return false; }
   }
   function renderAlerts(data) {
     alertsReceiver = data;
     const delivery = data.delivery;
+    const filter = $("alerts-filter").value, past = filter === "resolved";
     $("nav-alert-count").hidden=!delivery.firing;$("nav-alert-count").textContent=String(delivery.firing);
     const connected = !!delivery.last_external_at;
     $("alerts-receiver-title").textContent = !connected ? "Connect your alerts" : delivery.firing ? `${delivery.firing} firing alert${delivery.firing === 1 ? "" : "s"}` : "No firing alerts";
     $("alerts-delivery-state").textContent = connected ? "Alert delivery confirmed" : "Awaiting first alert";
     $("alerts-delivery-state").className = `chip tone-${connected ? "good" : "muted"}`;
-    $("alerts-receiver-detail").textContent = connected ? `Last alert received ${fmtTime(delivery.last_external_at)}. States follow Alertmanager updates.` : "Metrics and alert delivery are separate connections. Add the CoRCA receiver to Alertmanager to receive firing and resolved updates.";
+    $("alerts-receiver-detail").textContent = connected ? `Last delivery ${fmtTime(delivery.last_external_at)}` : "Add the CoRCA receiver in Alertmanager.";
     $("alerts-connect").textContent = connected ? "Connection settings" : "Connect alerts";
     $("alerts-connect").className = `btn${connected ? "" : " primary"}`;
     $("alerts-diagnosis-setup").hidden = !connected || data.diagnoses_ready;
-    $("alerts-list-controls").hidden = !connected && !data.alerts.length && !$("alerts-search").value && $("alerts-filter").value === "firing";
     const rows = data.alerts.map(event => {
+      const resolved = event.status === "resolved";
+      const end = resolved && Number.isFinite(event.ends_at) && event.ends_at >= event.starts_at ? event.ends_at : null;
+      const duration = end !== null ? Math.round((end-event.starts_at)/60)+" min" : resolved ? "Not reported" : "Since "+fmtClock(event.starts_at);
       const diagnosis = event.job_id ? h("div", {}, h("button", {type:"button",onclick:()=>{select(event.job_id,true);refresh();}}, "View diagnosis"), h("p",{class:"hint"},({done:"Complete",queued:"Queued",running:"Investigating",failed:"Failed",cancelled:"Cancelled"})[event.diagnosis_status] || event.diagnosis_status || "Unavailable"))
-        : h("span",{class:"hint"},event.origin === "console_test" ? "Test only" : event.diagnosis_error || (event.status === "resolved" ? "Resolved without diagnosis" : "Waiting for diagnosis"));
-      return h("tr", {}, h("td", {}, h("strong", {}, event.name), h("p",{class:"hint"},event.summary), h("p",{class:"hint"},fmtTime(event.last_received)), h("span",{class:`chip tone-${["critical","error","high"].includes(event.severity.toLowerCase()) ? "bad" : ["warn","warning"].includes(event.severity.toLowerCase()) ? "warn" : "muted"}`},event.severity)), h("td", {"data-label":"Service",class:"mono"},event.service), h("td", {"data-label":"Started"},fmtTime(event.starts_at)), h("td", {"data-label":"Duration"},event.ends_at ? Math.max(0,Math.round((event.ends_at-event.starts_at)/60))+" min" : event.status==='resolved' ? "Not reported" : "Since "+fmtClock(event.starts_at)), h("td", {"data-label":"State"},h("span",{class:`chip tone-${event.status === "firing" ? "warn" : "good"}`},event.status === "firing" ? "Firing" : "Resolved"), event.origin === "console_test" && h("p",{class:"hint"},"Local test")), h("td",{"data-label":"Diagnosis"},diagnosis));
+        : h("span",{class:"hint"},event.origin === "console_test" ? "Test only" : event.diagnosis_error || (resolved ? "No linked diagnosis" : "Waiting for diagnosis"));
+      const severity=event.severity.toLowerCase();
+      const tone=["critical","error","high"].includes(severity) ? "bad" : ["warn","warning"].includes(severity) ? "warn" : "muted";
+      return h("tr", {},
+        h("td", {}, h("strong", {}, event.name), event.summary?h("p",{class:"hint"},event.summary):null,
+          past?null:h("p",{class:"hint"},fmtTime(event.last_received)),h("span",{class:"chip tone-"+tone},event.severity)),
+        h("td", {"data-label":"Service",class:"mono"},event.service),
+        h("td", {"data-label":"Started"},fmtTime(event.starts_at)),
+        past?h("td", {"data-label":"Resolved at"},end === null ? "Not reported" : fmtTime(end)):null,
+        h("td", {"data-label":"Duration"},duration),
+        past?null:h("td", {"data-label":"State"},h("span",{class:`chip tone-${resolved ? "good" : "warn"}`},resolved ? "Resolved" : "Firing"),
+          event.origin === "console_test" && h("p",{class:"hint"},"Local test")),
+        h("td",{"data-label":"Diagnosis"},diagnosis));
     });
-    $("alerts-feed").replaceChildren(rows.length ? h("div",{class:"table-wrap"},h("table",{},h("caption",{class:"sr"},"Received alerts and linked diagnoses"),h("thead",{},h("tr",{},["Alert","Service","Started","Duration","State","Diagnosis"].map(title=>h("th",{scope:"col"},title)))),h("tbody",{},rows))) : h("div",{class:"empty"},$("alerts-search").value.trim() ? "No alerts match your search." : !connected ? "Your alerts will appear here after you connect Alertmanager." : $("alerts-filter").value === "firing" ? "No firing alerts. Choose All alerts to review recent activity." : "No alerts in this view."));
-    $("alerts-live-status").textContent = `${data.matching > data.alerts.length ? `Latest ${data.alerts.length} of ${data.matching} · ` : ""}New data waits behind “New updates”. Rows stay still while you read.`;
-    document.querySelectorAll("[data-alert-status]").forEach(button=>{button.setAttribute("aria-pressed",String(button.dataset.alertStatus===$("alerts-filter").value));const label={all:"All",firing:"Firing",resolved:"Resolved"}[button.dataset.alertStatus];button.textContent=label+" · "+(button.dataset.alertStatus==="all" ? data.delivery.firing+data.delivery.resolved : data.delivery[button.dataset.alertStatus]);});
+    const columns=past?["Alert","Service","Started","Resolved at","Duration","Diagnosis"]:["Alert","Service","Started","Duration","State","Diagnosis"];
+    const empty=$("alerts-search").value.trim() ? "No alerts match your search."
+      : past ? "No resolved alerts have been received in this workspace."
+      : !connected ? "Your alerts will appear here after you connect Alertmanager."
+      : filter === "firing" ? "No firing alerts. Open Past alerts to review resolved alerts." : "No alerts received.";
+    $("alerts-feed").replaceChildren(rows.length
+      ? h("div",{class:"table-wrap"},h("table",{},h("caption",{class:"sr"},past?"Past alerts and linked diagnoses":"Received alerts and linked diagnoses"),
+        h("thead",{},h("tr",{},columns.map(title=>h("th",{scope:"col"},title)))),h("tbody",{},rows)))
+      : h("div",{class:"empty"},empty));
+    $("alerts-live-status").textContent=data.matching>rows.length?`Showing the latest ${rows.length} of ${data.matching} matching alerts.`:"";
+    document.querySelectorAll("[data-alert-status]").forEach(button=>{
+      const status=button.dataset.alertStatus;
+      const label={all:"All alerts",firing:"Firing",resolved:"Past alerts"}[status];
+      button.setAttribute("aria-pressed",String(status===filter));
+      button.textContent=label+" · "+(status==="all"?delivery.firing+delivery.resolved:delivery[status]);
+    });
     renderAlertConfiguration();
   }
   function applyAlertResult(result, snapshot, query) {
@@ -1647,7 +1709,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
 
   /* ---------- customer help ---------- */
   let helpMetadata = null, helpLoading = null, helpHistory = [], helpSequence = 0, helpController = null;
-  const helpViewNames = {overview:"Home",diagnoses:"Diagnoses",alerts:"Alerts",logs:"Log analysis",services:"Services & sensitivity",integrations:"Connect & verify",team:"Team & access",guide:"Help",quality:"Evaluations",about:"About CoRCA"};
+  const helpViewNames = {overview:"Home",diagnoses:"Diagnoses",alerts:"Alerts",logs:"Log analysis",services:"Services & sensitivity",integrations:"Connect & verify",guide:"Help",quality:"Evaluations",about:"About CoRCA"};
   function openHelp() {
     $("view-guide").hidden=false;
     $("help-context").textContent="Context: "+(helpViewNames[helpOriginView] || "Home")+(helpOriginView==="diagnoses" && selected ? " · "+selected.slice(0,8) : "")+". Incident evidence is not attached.";
@@ -1665,9 +1727,9 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
       try {
         const metadata = await api("/v1/help"); helpMetadata = metadata;
         $("help-mode").textContent = metadata.ai_enabled ? "AI answers · OpenAI" : "Guide answers";
-        $("help-privacy").textContent = metadata.ai_enabled ? "Questions and recent chat go to OpenAI with basic setup status. No logs or credentials are attached. Don’t type secrets. AI can be wrong; check its sources. Chat clears on reload." : "Local product guides · AI is off. Questions stay here. Don’t include secrets. Chat clears on reload.";
+        $("help-privacy").textContent = metadata.ai_enabled ? "Questions, recent chat, and setup status go to OpenAI. Avoid secrets and verify answers. Chat clears on reload." : "Chat stays in this workspace and clears on reload. Avoid secrets.";
         $("help-ai-setup").hidden = metadata.ai_enabled;
-        $("help-guide-list").replaceChildren(...metadata.topics.map(topic=>h("details",{id:"help-topic-"+topic.id},h("summary",{},topic.title),h("p",{},topic.body),h("button",{class:"btn quiet",type:"button",onclick:()=>navigate(topic.view)},"Open "+helpViewNames[topic.view]))));
+        $("help-guide-list").replaceChildren(...metadata.topics.map(topic=>h("details",{id:"help-topic-"+topic.id},h("summary",{},topic.title),h("p",{},topic.body),topic.view==="guide" ? null : h("button",{class:"btn quiet",type:"button",onclick:()=>navigate(topic.view)},"Open "+helpViewNames[topic.view]))));
         $("help-send").disabled = false;
       } catch(error) { $("help-error").textContent=error.message; }
       finally { helpLoading=null; }
@@ -1721,6 +1783,10 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     if(metric.name==="mean_f1")return metric.value.toFixed(3);
     return (metric.value*100).toFixed(1)+"%";
   }
+  function qualityMeasurements(metrics) {
+    if(!metrics.length)return h("p",{class:"hint"},"No measurements reported.");
+    return h("div",{class:"table-wrap"},h("table",{},h("caption",{},"Evaluation measurements and sample counts"),h("thead",{},h("tr",{},["Measurement","Result","Samples"].map(label=>h("th",{scope:"col"},label)))),h("tbody",{},metrics.map(metric=>h("tr",{},h("th",{scope:"row"},qualityMetricNames[metric.name]),h("td",{},formatQualityMetric(metric)),h("td",{},String(metric.samples)))))));
+  }
   function renderQualityCharts(run) {
     const rates=run.metrics.filter(metric=>metric.name!=="response_seconds");
     const duration=run.metrics.find(metric=>metric.name==="response_seconds");
@@ -1731,8 +1797,8 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
       const axis=metric.name==="mean_f1" ? ["0","1"] : ["0%","100%"];
       const label=qualityMetricNames[metric.name];
       const row=h("div",{class:"quality-bar"},h("div",{class:"quality-bar-head"},h("span",{},label),h("strong",{},formatQualityMetric(metric))));
-      if(measured)row.append(h("div",{class:"quality-track",role:"img","aria-label":`${label}: ${formatQualityMetric(metric)}, ${metric.samples} samples. ${lower ? "Lower" : "Higher"} is better.`},h("div",{class:"quality-fill","data-direction":lower ? "lower" : "higher",style:`width:${Math.max(0,Math.min(1,metric.value))*100}%`})),h("div",{class:"quality-axis","aria-hidden":"true"},h("span",{},axis[0]),h("span",{},axis[1])));
-      row.append(h("p",{class:"hint"},`${metric.samples} samples${measured ? " · "+(lower ? "Lower" : "Higher")+" is better" : " · No score shown"}`));bars.append(row);
+      if(measured && metric.samples>1)row.append(h("div",{class:"quality-track",role:"img","aria-label":`${label}: ${formatQualityMetric(metric)}, ${metric.samples} samples. ${lower ? "Lower" : "Higher"} is better.`},h("div",{class:"quality-fill","data-direction":lower ? "lower" : "higher",style:`width:${Math.max(0,Math.min(1,metric.value))*100}%`})),h("div",{class:"quality-axis","aria-hidden":"true"},h("span",{},axis[0]),h("span",{},axis[1])));
+      row.append(h("p",{class:"hint"},`${metric.samples} ${metric.samples===1 ? "sample" : "samples"}${measured ? " · "+(lower ? "Lower" : "Higher")+" is better" : " · No score shown"}`));bars.append(row);
     }
     if(duration)bars.append(h("div",{class:"quality-duration"},h("div",{class:"quality-bar-head"},h("span",{},"Response time"),h("strong",{},formatQualityMetric(duration))),h("p",{class:"hint"},`${duration.samples} samples · Seconds; shown separately from scores`)));
     if(!run.metrics.length)bars.append(h("p",{class:"hint"},"No measurements reported."));
@@ -1740,7 +1806,8 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     const total=run.gates.length;const checks=h("section",{},h("h3",{},"Declared check outcomes"));
     if(total) {
       const passed=outcomes[0].count/total*100,failed=passed+outcomes[1].count/total*100;
-      checks.append(h("div",{class:"quality-donut",role:"img","aria-label":`${total} declared check${total===1 ? "" : "s"}: ${outcomes.map(outcome=>`${outcome.count} ${outcome.label.toLowerCase()}`).join(", ")}. These are checks, not individual test cases.`,style:`background:conic-gradient(var(--success) 0% ${passed}%,var(--fault) ${passed}% ${failed}%,var(--warn) ${failed}% 100%)`},h("strong",{},`${total} check${total===1 ? "" : "s"}`)),h("ul",{class:"quality-legend"},...outcomes.map(outcome=>h("li",{},h("span",{class:"quality-swatch",style:`background:${outcome.color}`,"aria-hidden":"true"}),`${outcome.label}: ${outcome.count}`))),h("p",{class:"hint"},"Counts declared checks, not individual cases. Read their criteria below."));
+      if(total>1)checks.append(h("div",{class:"quality-donut",role:"img","aria-label":`${total} declared checks: ${outcomes.map(outcome=>`${outcome.count} ${outcome.label.toLowerCase()}`).join(", ")}. These are checks, not individual test cases.`,style:`background:conic-gradient(var(--success) 0% ${passed}%,var(--fault) ${passed}% ${failed}%,var(--warn) ${failed}% 100%)`},h("strong",{},`${total} checks`)));
+      checks.append(h("ul",{class:"quality-legend"},...outcomes.map(outcome=>h("li",{},h("span",{class:"quality-swatch",style:`background:${outcome.color}`,"aria-hidden":"true"}),`${outcome.label}: ${outcome.count}`))),h("p",{class:"hint"},"Counts declared checks, not individual cases. Read their criteria below."));
     } else checks.append(h("p",{class:"hint"},"No acceptance checks declared. Measurements alone do not establish a pass."));
     return h("div",{class:"quality-charts"},bars,checks);
   }
@@ -1788,85 +1855,136 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
   async function loadOutcomeEvaluations(before=null) {
     const host=$("outcome-evaluations"),sequence=++outcomeSequence;
     host.hidden=false;
-    qualityReviewState.before=before;
-    host.replaceChildren(h("p",{class:"hint"},"Loading confirmed outcomes…"));
+    const dashboard=h("div",{}),loading=h("p",{class:"hint"},"Loading confirmed outcomes…");
+    let cohortRuns=null;
+    host.replaceChildren(dashboard,loading);
+    updateOutcomeDashboard=()=>{
+      // A partial response must not replace a selected workspace cohort with a published run.
+      if(!cohortRuns && (!qualityCaseReports.length || qualityDashboardState.runId?.startsWith("workspace:")))return;
+      CoRCAVisuals.evaluations({host:dashboard,h,runs:[...qualityCaseReports,...(cohortRuns || [])],state:qualityDashboardState,onRefresh:()=>loadQuality(),
+        openDiagnosis:id=>{select(id,true);refresh();},openTools:()=>{const panel=$("quality-reports-panel"),tools=$("quality-pipeline-tools");panel.open=true;tools.open=true;(tools.getClientRects().length?tools:panel).scrollIntoView({block:"start"});}});
+    };
+    if(qualityCaseReports.length)updateOutcomeDashboard();
     try {
       const data=await api("/v1/diagnosis-evaluations"+(before ? "?before="+before : ""));
       if(sequence!==outcomeSequence)return;
+      qualityReviewState.before=before;
       const editor=h("section",{class:"card setup-section"}),scores=h("div",{}),choice=h("select",{"aria-label":"Evaluation cohort"});
       editor.hidden=true;
       const edit=async id=>{editor.hidden=false;await openOutcomeReview(id,editor);editor.scrollIntoView({block:"start"});};
       const confirmed=data.cohorts.reduce((n,c)=>n+c.cases,0);
-      const intro=h("section",{class:"card setup-section"},h("h2",{},"Incident accuracy"),h("p",{},`${confirmed} confirmed windows · ${data.pending_count} ${data.pending_count===1 ? "diagnosis" : "diagnoses"} awaiting confirmation`),h("p",{class:"hint"},"Only independently confirmed outcomes are scored. Charts separate methods, saved configurations, analysis-window lengths, and evidence sources. Reviewed samples may not represent all production incidents."));
-      if(data.duplicate_windows_excluded)intro.append(h("p",{class:"hint"},`${data.duplicate_windows_excluded} repeated incident windows excluded. For matching incident times in a cohort, the latest confirmed review is used.`));
+      const intro=h("section",{class:"card setup-section"},h("h2",{},"Incident accuracy"),h("p",{},`${confirmed} confirmed windows · ${data.pending_count} ${data.pending_count===1 ? "diagnosis" : "diagnoses"} awaiting confirmation`),h("p",{class:"hint"},"Scores use independently confirmed outcomes grouped by configuration."));
+      if(data.duplicate_windows_excluded)intro.append(h("p",{class:"hint"},`${data.duplicate_windows_excluded} repeat windows excluded. The latest review is used.`));
       function renderScores(){
         const c=data.cohorts.find(c=>c.id===choice.value);if(!c)return;
         const bars=renderQualityCharts({metrics:c.metrics,gates:[]}).firstElementChild;
-        scores.replaceChildren(h("section",{class:"card setup-section"},h("h3",{},`${c.method.toUpperCase()} · ${c.evidence_kind.replaceAll("_"," ")} · ${c.cases} windows`),h("p",{class:"hint"},`${c.provider} · ${c.threshold_mode} sensitivity · τ ${c.tau ?? "not recorded"} · ${c.normal_seconds/60} min before / ${c.anomaly_seconds/60} min after`),h("p",{class:"hint"},`${c.faults} confirmed faults · ${c.healthy} confirmed healthy · ${c.unavailable} unavailable results`),h("div",{class:"quality-charts"},bars,h("div",{},h("h3",{},"Anomaly detection outcomes"),logTable(["Confirmed outcome","Anomaly reported","No anomaly reported"],[["Fault",`${c.tp} detected (TP)`,`${c.fn} missed (FN)`],["Healthy",`${c.fp} false alarms (FP)`,`${c.tn} correct quiet (TN)`]]))),h("p",{class:"hint"},"Detection means at least one cause was named. Recall and false-alarm rates exclude unavailable results, counted separately. Complete cause match requires all confirmed causes, no extras, and a fully diagnosed result. Failed and insufficient-evidence faults score zero for cause match and F1."),h("p",{class:"hint mono"},"Configuration cohort: "+c.id)));
+        scores.replaceChildren(h("section",{class:"card setup-section"},h("h3",{},`${c.method.toUpperCase()} · ${c.evidence_kind.replaceAll("_"," ")} · ${c.cases} windows`),h("p",{class:"hint"},`${c.provider} · ${c.threshold_mode} sensitivity · τ ${c.tau ?? "not recorded"} · ${c.normal_seconds/60} min before / ${c.anomaly_seconds/60} min after`),h("p",{class:"hint"},`${c.faults} confirmed faults · ${c.healthy} confirmed healthy · ${c.unavailable} unavailable results`),h("div",{class:"quality-charts"},bars,h("div",{},h("h3",{},"Anomaly detection outcomes"),logTable(["Confirmed outcome","Anomaly reported","No anomaly reported"],[["Fault",`${c.tp} detected (TP)`,`${c.fn} missed (FN)`],["Healthy",`${c.fp} false alarms (FP)`,`${c.tn} correct quiet (TN)`]]))),h("p",{class:"hint"},"Detection means a cause was named. Detection rates exclude unavailable results. Failed and insufficient-evidence faults score zero for cause match and F1."),h("p",{class:"hint mono"},"Configuration cohort: "+c.id)));
       }
       for(const c of data.cohorts)choice.append(h("option",{value:c.id},`${c.method.toUpperCase()} · ${c.evidence_kind.replaceAll("_"," ")} · ${c.cases} windows · τ ${c.tau ?? "?"} · ${c.id.split(":")[0].slice(0,8)}`));
       choice.addEventListener("change",renderScores);
       if(data.cohorts.length){intro.append(h("label",{class:"field"},"Compare one cohort at a time",choice));renderScores();}
-      else {intro.append(h("p",{},"No confirmed outcomes yet. Review a completed diagnosis below to begin measuring accuracy."));scores.append(h("p",{class:"hint"},"No confirmed outcomes yet. Review completed investigations to measure anomaly detection and false alarms."));}
+      else {intro.append(h("p",{},"Review a diagnosis to measure accuracy."));scores.append(h("p",{class:"hint"},"No confirmed outcomes."));}
       const queue=h("section",{class:"card setup-section"},h("h2",{},"Awaiting confirmation"));
       for(const job of data.pending)queue.append(h("div",{class:"integration-title"},h("p",{},`${job.id.slice(0,8)} · ${job.method.toUpperCase()} · ${fmtTime(job.inject_time)} · ${statusOf(job).label}`),h("button",{type:"button",class:"btn",onclick:()=>edit(job.id)},"Review outcome")));
-      if(!data.pending.length)queue.append(h("p",{class:"hint"},before ? "No earlier unconfirmed diagnoses." : "No diagnoses awaiting review. Run a diagnosis, then confirm its outcome after investigation."));
+      if(!data.pending.length)queue.append(h("p",{class:"hint"},before ? "No earlier unconfirmed diagnoses." : "No diagnoses awaiting review."));
       if(data.next_before)queue.append(h("button",{type:"button",class:"btn",onclick:()=>loadOutcomeEvaluations(data.next_before)},"Earlier unconfirmed diagnoses"));
       if(before)queue.append(h("button",{type:"button",class:"btn",onclick:()=>loadOutcomeEvaluations()},"Latest unconfirmed diagnoses"));
       const recent=h("details",{class:"card setup-section"},h("summary",{},"Recent outcome reviews · edit or withdraw"));
       for(const r of data.recent)recent.append(h("div",{class:"setup-body"},h("strong",{},`${r.job_id.slice(0,8)} · ${r.outcome} · ${r.evidence_kind.replaceAll("_"," ")}`),h("p",{class:"mono"},r.root_causes.join(", ") || "No confirmed causes"),h("p",{},r.evidence),h("p",{class:"hint"},`${r.reviewer} · ${fmtTime(r.reviewed_at)} · revision ${r.revision}`),h("button",{type:"button",class:"btn",onclick:()=>edit(r.job_id)},"Edit outcome")));
-      const dashboard=h("div",{});
-      const cohortRuns=data.cohorts.map(c=>({id:"workspace:"+c.id,name:`${c.method.toUpperCase()} · ${c.evidence_kind.replaceAll("_"," ")} · τ ${c.tau ?? "?"} · ${c.cases} windows · workspace`,run_key:"Reviewed windows",dataset_id:"workspace:"+c.id,evidence_kind:c.evidence_kind,scope:`${c.provider} · ${c.threshold_mode} · τ ${c.tau ?? "unknown"} · ${c.normal_seconds}s before / ${c.anomaly_seconds}s after`,cases:c.case_details,gates:[],limitations:["Reviewed windows are not a frozen repeated benchmark run. Historical timings are absent unless recorded when the diagnosis ran.",...(c.cases>c.case_details.length ? [`Per-case preview is limited to the latest ${c.case_details.length} of ${c.cases} reviewed windows; outcome measurements below use the full cohort.`] : [])]}));
-      updateOutcomeDashboard=()=>{if(sequence!==outcomeSequence||!dashboard.isConnected)return;CoRCAVisuals.evaluations({host:dashboard,h,runs:[...qualityCaseReports,...cohortRuns],state:qualityDashboardState,onRefresh:()=>loadQuality(),openDiagnosis:async id=>{selected=id;await refresh();select(id,true);},openTools:()=>{const panel=$("quality-reports-panel"),tools=$("quality-pipeline-tools");panel.open=true;tools.open=true;(tools.hidden?panel:tools).scrollIntoView({block:"start"});}});};
+      cohortRuns=data.cohorts.map(c=>({id:"workspace:"+c.id,name:`${c.method.toUpperCase()} · ${c.evidence_kind.replaceAll("_"," ")} · τ ${c.tau ?? "?"} · ${c.cases} windows · workspace`,run_key:"Reviewed windows",dataset_id:"workspace:"+c.id,evidence_kind:c.evidence_kind,scope:`${c.provider} · ${c.threshold_mode} · τ ${c.tau ?? "unknown"} · ${c.normal_seconds}s before / ${c.anomaly_seconds}s after`,cases:c.case_details,gates:[],limitations:["Reviewed windows are not a frozen repeated benchmark run. Historical timings are absent unless recorded when the diagnosis ran.",...(c.cases>c.case_details.length ? [`Per-case preview is limited to the latest ${c.case_details.length} of ${c.cases} reviewed windows; outcome measurements below use the full cohort.`] : [])]}));
       const detection=h("details",{class:"more setup-section"},h("summary",{},"Cause-set F1, anomaly detection & false alarms"),scores);
       const evidenceTools=h("details",{class:"ref-eval-evidence",hidden:!qualityReviewState.open,open:qualityReviewState.open},h("summary",{},"Review outcomes & detection measurements"),intro,detection,queue,editor,recent);
       evidenceTools.addEventListener("toggle",()=>{qualityReviewState.open=evidenceTools.open;});
       const openEvidence=target=>{qualityReviewState.open=true;evidenceTools.hidden=false;evidenceTools.open=true;if(target===detection)detection.open=true;target.scrollIntoView({block:"start"});};
-      const reviewCta=h("div",{class:"ref-review-cta"},h("span",{},`${confirmed} windows confirmed in this workspace · ${data.pending_count} diagnoses awaiting review. Confirm outcomes to evaluate what happened in your environment.`),h("div",{class:"actions"},h("button",{type:"button",class:"btn",onclick:()=>openEvidence(detection)},"Detection metrics"),h("button",{type:"button",class:"btn",onclick:()=>openEvidence(queue)},"Review incidents")));
+      const reviewCta=h("div",{class:"ref-review-cta"},h("span",{},`${confirmed} confirmed windows · ${data.pending_count} awaiting review`),h("div",{class:"actions"},h("button",{type:"button",class:"btn",onclick:()=>openEvidence(detection)},"Detection metrics"),h("button",{type:"button",class:"btn",onclick:()=>openEvidence(queue)},"Review incidents")));
       host.replaceChildren(dashboard,reviewCta,evidenceTools);
       updateOutcomeDashboard();
-    }catch(e){if(sequence===outcomeSequence)host.replaceChildren(h("p",{class:"error",role:"alert"},e.message),h("button",{type:"button",class:"btn",onclick:()=>loadOutcomeEvaluations(before)},"Retry confirmed outcomes"));}
+    }catch(e){
+      if(sequence!==outcomeSequence)return;
+      cohortRuns=[];
+      host.replaceChildren(dashboard,h("p",{class:"error",role:"alert"},e.message),h("button",{type:"button",class:"btn",onclick:()=>loadOutcomeEvaluations(before)},"Retry confirmed outcomes"));
+      if(qualityCaseReports.length)updateOutcomeDashboard();
+    }
   }
   function renderQualityEmpty() {
     return h("div",{class:"empty"},h("h2",{},"No diagnosis evaluation reports published"),h("p",{},"Review confirmed outcomes above, or publish a benchmark report."),h("button",{type:"button",class:"btn",onclick:()=>navigate("diagnoses")},"View diagnoses"));
   }
-  async function loadQuality(older=false) {
-    if(!older)loadOutcomeEvaluations();
+  async function loadQuality() {
+    await Promise.all([loadOutcomeEvaluations(qualityReviewState.before),loadQualityReports()]);
+  }
+  const qualityCards=new Map();
+  function qualityHistoryTable() {
+    const groups=new Map();
+    for(const id of [...qualityCards.keys()].sort((a,b)=>b-a)){
+      const {run,row,detail}=qualityCards.get(id);
+      const key=JSON.stringify([run.dataset_id,run.scope,run.evidence_kind]);
+      if(!groups.has(key)){
+        groups.set(key,h("tbody",{},h("tr",{class:"quality-history-group"},
+          h("th",{scope:"rowgroup",colspan:5},run.scope||"Published runs"))));
+      }
+      groups.get(key).append(row,detail);
+    }
+    return h("div",{class:"table-wrap quality-history-scroll"},
+      h("table",{class:"quality-history-table"},
+        h("caption",{class:"sr"},"Published evaluation runs"),
+        h("thead",{},h("tr",{},["Run","F1","Exact match","Cases","Completed"].map(title=>h("th",{scope:"col"},title)))),
+        ...groups.values()));
+  }
+  async function loadQualityReports(older=false) {
+    const more=$("quality-older"),list=$("quality-runs");
+    if(older && (!qualityBefore || more.disabled))return;
+    more.disabled=true;
     const sequence=++qualitySequence;$("quality-error").textContent="";
-    if(!older)$("quality-runs").replaceChildren(h("p",{class:"hint"},"Loading published evaluations…"));
+    if(!qualityCards.size)list.replaceChildren(h("p",{class:"hint"},"Loading published evaluations…"));
     try {
       const result=await api(`/v1/evaluations?kind=diagnosis${older && qualityBefore ? "&before="+qualityBefore : ""}`);
       if(sequence!==qualitySequence)return;
       const caseReports=result.runs.filter(r=>r.kind==="diagnosis"&&r.cases?.length).map(r=>({...r,id:"published:"+r.id}));
       qualityCaseReports=[...new Map([...caseReports,...qualityCaseReports].map(run=>[run.id,run])).values()];
       if(updateOutcomeDashboard)updateOutcomeDashboard();
-      if(!older)$("quality-runs").replaceChildren();
+      const overlaps=result.runs.some(run=>qualityCards.has(run.id));
       for(const run of result.runs) {
+        if(qualityCards.has(run.id))continue;
         const status={passed:"Passed declared checks",failed:"Failed declared checks",incomplete:"Checks incomplete",not_assessed:"No quality gate declared"}[run.gate_status];
-        const metrics=h("div",{class:"table-wrap"},h("table",{},h("caption",{class:"sr"},"Evaluation measurements and sample counts"),h("thead",{},h("tr",{},["Measurement","Result","Samples"].map(label=>h("th",{scope:"col"},label)))),h("tbody",{},run.metrics.map(metric=>h("tr",{},h("td",{},qualityMetricNames[metric.name]),h("td",{},formatQualityMetric(metric)),h("td",{},String(metric.samples)))))));
         const gates=h("ul",{class:"acceptance-list"},...run.gates.map(gate=>h("li",{},h("span",{class:`chip tone-${gate.status==="pass" ? "good" : gate.status==="fail" ? "bad" : "muted"}`},gate.status === "pass" ? "✓ Pass" : gate.status === "fail" ? "× Fail" : "Not run"),h("div",{},h("strong",{},gate.name),h("p",{class:"hint"},gate.criterion)))));
         const details=h("details",{class:"more setup-section"},h("summary",{},"Limitations & provenance"),h("ul",{},...run.limitations.map(note=>h("li",{},note))),h("p",{class:"hint"},`Published by ${run.publisher} · ${fmtTime(run.received_at)}`),h("p",{class:"hint"},`Run: ${run.run_key}`),h("p",{class:"hint"},`Build revision: ${run.source_revision || "Not recorded"}`),h("p",{class:"hint",style:"overflow-wrap:anywhere"},`Summary SHA-256: ${run.report_sha256}`));
-        const card=h("article",{class:"card setup-section"},h("div",{class:"integration-title"},h("h2",{},run.name),h("span",{class:`chip tone-${run.gate_status==="failed" ? "bad" : run.gate_status==="passed" ? "good" : "muted"}`},status)),h("p",{class:"hint"},`Diagnosis quality · ${run.evidence_kind.replaceAll("_"," ")} · ${run.case_count} cases · Completed ${fmtTime(new Date(run.completed_at).getTime()/1000)}`),h("p",{},run.scope),h("div",{class:"quality-kpis"},...run.metrics.slice(0,3).map(metric=>h("div",{class:"quality-kpi"},h("span",{class:"hint"},qualityMetricNames[metric.name]),h("strong",{},formatQualityMetric(metric)),h("p",{},`${metric.samples} samples`)))),renderQualityCharts(run),h("details",{class:"quality-data"},h("summary",{},"View exact values & sample counts"),metrics),gates,details);
+        const card=h("article",{class:"card setup-section"},h("div",{class:"integration-title"},h("h2",{},run.name),h("span",{class:`chip tone-${run.gate_status==="failed" ? "bad" : run.gate_status==="passed" ? "good" : "muted"}`},status)),h("p",{class:"hint"},`Diagnosis quality · ${run.evidence_kind.replaceAll("_"," ")} · ${run.case_count} cases · Completed ${fmtTime(new Date(run.completed_at).getTime()/1000)}`),h("p",{},run.scope),renderQualityCharts(run),h("details",{class:"quality-data"},h("summary",{},"View exact values & sample counts"),qualityMeasurements(run.metrics)),gates,details);
         if(run.pipeline_url)card.append(h("p",{},h("a",{href:run.pipeline_url,target:"_blank",rel:"noopener noreferrer"},"Open pipeline run ↗")));
-        $("quality-runs").append(h("details",{class:"more setup-section"},h("summary",{},`${run.name} · ${fmtTime(new Date(run.completed_at).getTime()/1000)} · ${run.case_count} cases · ${status}`),card));
+        const detailId="evaluation-report-"+run.id;
+        const detail=h("tr",{id:detailId,class:"quality-history-detail",hidden:true},h("td",{colspan:5},card));
+        const button=h("button",{type:"button",class:"quality-history-open","aria-label":run.name,
+          "aria-expanded":"false","aria-controls":detailId,onclick:event=>{
+            detail.hidden=!detail.hidden;
+            event.currentTarget.setAttribute("aria-expanded",String(!detail.hidden));
+          }},CoRCAVisuals.runLabel(run));
+        const metricCell=name=>{
+          const metric=run.metrics.find(item=>item.name===name);
+          return h("td",{},metric?.value!=null?formatQualityMetric(metric):h("span",{title:"Not measured","aria-label":"Not measured"},"—"));
+        };
+        const row=h("tr",{class:"quality-history-run"},
+          h("th",{scope:"row"},button,run.gates.length?h("span",{class:"hint"},status):null),
+          metricCell("mean_f1"),metricCell("complete_exact_match"),h("td",{},String(run.case_count)),
+          h("td",{},h("time",{datetime:run.completed_at},new Date(run.completed_at).toLocaleDateString([],{dateStyle:"medium"}))));
+        qualityCards.set(run.id,{run,row,detail});
       }
-      if(!older && !result.runs.length)$("quality-runs").append(renderQualityEmpty());
-      qualityBefore=result.next_before;$("quality-older").hidden=!qualityBefore;
-    } catch(error) {if(sequence===qualitySequence){$("quality-error").textContent=error.message;if(!older)$("quality-runs").replaceChildren();}}
+      list.replaceChildren(qualityCards.size?qualityHistoryTable():renderQualityEmpty());
+      if(older || !overlaps)qualityBefore=result.next_before;
+      more.hidden=!qualityBefore;
+    } catch(error) {if(sequence===qualitySequence){$("quality-error").textContent=error.message;if(!qualityCards.size)list.replaceChildren();}}
+    finally {if(sequence===qualitySequence)more.disabled=false;}
   }
   $("quality-refresh").addEventListener("click",()=>loadQuality());
-  $("quality-older").addEventListener("click",()=>loadQuality(true));
+  $("quality-older").addEventListener("click",()=>loadQualityReports(true));
   $("quality-upload-form").addEventListener("submit",async event=>{
     event.preventDefault();$("quality-error").textContent="";$("quality-published").textContent="";
     const file=$("quality-file").files?.[0];if(!file || file.size>100000){$("quality-error").textContent="Choose a prepared JSON summary up to 100 KB.";return;}
     busy($("quality-publish"),true);
-    try {const report=JSON.parse(await file.text());if(report.kind!=="diagnosis")throw new Error("Choose a diagnosis evaluation report. Software tests and AI help reports belong in their CI tools.");const reply=await api("/v1/evaluations",{method:"POST",body:JSON.stringify(report)});$("quality-published").textContent=reply.duplicate ? "This exact summary is already published." : "Summary published. The team can now review it.";$("quality-file").value="";await loadQuality();}
+    try {const report=JSON.parse(await file.text());if(report?.kind!=="diagnosis")throw new Error("Choose a diagnosis evaluation report. Software tests and AI help reports belong in their CI tools.");const reply=await api("/v1/evaluations",{method:"POST",body:JSON.stringify(report)});$("quality-published").textContent=reply.duplicate ? "This exact summary is already published." : "Summary published. The team can now review it.";if($("quality-file").files[0]===file)$("quality-file").value="";await loadQualityReports();}
     catch(error){$("quality-error").textContent=error instanceof SyntaxError ? "Use valid prepared evaluation JSON." : error.message;}
     finally {busy($("quality-publish"),false);}
   });
 
   /* ---------- individual access ---------- */
-  let passwordTarget = null, auditBefore = null;
   function showAccountLogin() {
     $("shell").hidden = true; $("account-login").hidden = false;
     if($("help-drawer").open)$("help-drawer").close();
@@ -1877,10 +1995,9 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
   async function loadSession() {
     sessionInfo = await api("/v1/access/session");
     document.body.dataset.role = sessionInfo.user?.role || "administrator";
-    if (sessionInfo.user?.role === "responder") {
-      $("view-integrations").querySelector(".pagehead p").textContent = "Review your monitoring. An administrator manages connections.";
-      $("view-services").querySelector(".pagehead p").textContent = "Review services and metric coverage. An administrator manages setup.";
-    }
+    const responder = sessionInfo.user?.role === "responder";
+    $("view-integrations").querySelector(".pagehead p").textContent = responder ? "Administrators manage connections." : "";
+    $("view-services").querySelector(".pagehead p").textContent = responder ? "Administrators configure services." : "";
     if (sessionInfo.enabled && !sessionInfo.user) { showAccountLogin(); return false; }
     $("account-login").hidden = true; $("shell").hidden = false;
     $("account-name").textContent = sessionInfo.user ? `${sessionInfo.user.name} · ${sessionInfo.user.role === "administrator" ? "Administrator" : "Responder"}` : "Shared workspace · local access";
@@ -1895,55 +2012,6 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre><p class="hint">Configure the Collector�
     finally { busy($("account-login-button"),false); }
   });
   $("sign-out").addEventListener("click",async()=>{try { await api("/v1/access/logout",{method:"POST"}); location.reload(); } catch(error) {toast(error.message);} });
-  $("team-check-access").addEventListener("click",()=>location.reload());
-  async function loadActivity(older=false) {
-    const result = await api(`/v1/access/audit?limit=50${older && auditBefore ? "&before="+auditBefore : ""}`);
-    if (!older) $("team-audit").replaceChildren();
-    for (const event of result.events) $("team-audit").append(h("details",{class:"more"},h("summary",{},`${fmtTime(event.occurred_at)} · ${event.actor_name} · ${event.action.replaceAll("."," ").replaceAll("_"," ")}`),h("pre",{class:"snippet"},JSON.stringify({target:event.target,...event.details},null,2))));
-    auditBefore = result.next_before; $("team-older").hidden = !auditBefore;
-  }
-  async function loadTeam() {
-    if (!sessionInfo) return;
-    $("team-enable").hidden = sessionInfo.enabled; $("team-enabled").hidden = !sessionInfo.enabled;
-    if (!sessionInfo.enabled) return;
-    if (!sessionInfo.user) { showAccountLogin(); return; }
-    $("team-identity").textContent = `${sessionInfo.user.name} · ${sessionInfo.user.role === "administrator" ? "Administrator" : "Responder"}`;
-    if (sessionInfo.user.role !== "administrator") return;
-    try {
-      const users = await api("/v1/access/users");
-      $("team-users").replaceChildren(...users.map(user=>{
-        const self = user.id === sessionInfo.user.id;
-        if(self)return h("section",{class:"sec"},h("strong",{},user.username),h("span",{class:"chip tone-muted"},"Administrator · You"));
-        const role = h("select",{"aria-label":`Role for ${user.username}`,disabled:self},...["responder","administrator"].map(value=>h("option",{value,selected:user.role===value},value === "administrator" ? "Administrator" : "Responder")));
-        const enabled = h("input",{type:"checkbox",checked:!!user.enabled,disabled:self,"aria-label":`Enable ${user.username}`});
-        const save = h("button",{class:"btn",type:"button",disabled:self,onclick:async()=>{busy(save,true);try {await api(`/v1/access/users/${user.id}`,{method:"PATCH",body:JSON.stringify({role:role.value,enabled:enabled.checked})});$("team-result").textContent=`Access updated for ${user.username}. Their sessions were revoked.`;await loadTeam();}catch(error){$("team-error").textContent=error.message;}finally{busy(save,false);}}},"Save access");
-        return h("section",{class:"sec"},h("strong",{},user.username,self ? " (you)" : ""),h("div",{class:"actions"},role,h("label",{class:"check"},enabled,"Enabled"),save,h("button",{class:"btn quiet",type:"button",onclick:()=>openPassword(user.id,user.username)},self ? "Change password" : "Reset password")));
-      }));
-      await loadActivity();
-    } catch(error) { $("team-error").textContent=error.message; }
-  }
-  $("team-refresh").addEventListener("click",loadTeam);
-  $("team-older").addEventListener("click",()=>loadActivity(true).catch(error=>{$("team-error").textContent=error.message;}));
-  $("team-user-form").addEventListener("submit",async event=>{
-    event.preventDefault(); busy($("team-add"),true);$("team-error").textContent="";
-    const password=$("team-password").value;$("team-password").value="";
-    try {await api("/v1/access/users",{method:"POST",body:JSON.stringify({username:$("team-username").value.trim(),password,role:$("team-role").value})});$("team-user-form").reset();$("team-result").textContent="Person added. Share their initial password privately.";await loadTeam();}
-    catch(error){$("team-error").textContent=error.message;}finally{busy($("team-add"),false);}
-  });
-  function openPassword(identifier,name) {
-    passwordTarget=identifier;$("team-password-form").hidden=false;$("team-password-title").textContent=`Password for ${name}`;
-    $("team-current-field").hidden=identifier!==sessionInfo.user.id;$("team-current-password").required=identifier===sessionInfo.user.id;
-    $("team-current-password").value="";$("team-new-password").value="";$("team-password-form").scrollIntoView({block:"center"});$("team-new-password").focus();
-  }
-  $("team-change-password").addEventListener("click",()=>openPassword(sessionInfo.user.id,sessionInfo.user.name));
-  $("team-cancel-password").addEventListener("click",()=>{$("team-password-form").reset();$("team-password-form").hidden=true;passwordTarget=null;});
-  $("team-password-form").addEventListener("submit",async event=>{
-    event.preventDefault();busy($("team-save-password"),true);$("team-error").textContent="";
-    const body={password:$("team-new-password").value};if(passwordTarget===sessionInfo.user.id)body.current_password=$("team-current-password").value;
-    $("team-password-form").reset();
-    try {await api(`/v1/access/users/${passwordTarget}/password`,{method:"POST",body:JSON.stringify(body)});if(passwordTarget===sessionInfo.user.id){location.reload();return;}$("team-password-form").hidden=true;$("team-result").textContent="Password reset. Existing sessions were revoked.";await loadTeam();}
-    catch(error){$("team-error").textContent=error.message;}finally{busy($("team-save-password"),false);}
-  });
 
   /* ---------- open workspace ---------- */
   async function start() {

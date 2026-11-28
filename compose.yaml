@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    image: corca:0.2.0
+    image: ${CORCA_IMAGE:-corca:0.2.0}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"

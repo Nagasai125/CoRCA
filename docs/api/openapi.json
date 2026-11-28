@@ -451,7 +451,7 @@
           },
           "view": {
             "default": "guide",
-            "pattern": "^(overview|diagnoses|alerts|logs|services|integrations|team|guide|quality)$",
+            "pattern": "^(overview|diagnoses|alerts|logs|services|integrations|guide|quality)$",
             "title": "View",
             "type": "string"
           }

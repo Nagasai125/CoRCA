@@ -71,10 +71,23 @@ jobs:
             echo "CoRCA publication is not configured or no evaluation summary is available."
           fi
   container:
+    needs: [defense, test]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      CORCA_IMAGE: corca:ci
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up -d --build --wait --wait-timeout 180
+        with:
+          persist-credentials: false
+      - name: Build and start the deployment image
+        run: |
+          docker build -f backend/Dockerfile -t "$CORCA_IMAGE" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+          docker compose up -d --no-build --pull never --wait --wait-timeout 180
       - name: Check fresh workspace onboarding
         run: |
           docker compose exec -T corca python -c 'import importlib.util; from pathlib import Path; assert all(importlib.util.find_spec(name) is None for name in ("lab", "scripts", "tests", "e2e")); assert not list(Path("backend").glob("test_*.py"))'
@@ -85,6 +98,16 @@ jobs:
           ! grep -q 'id="signin-form"' /tmp/console.html
       - name: Exercise isolated workspace recovery
         run: docker compose exec -T corca python -m backend.pilot recovery --db /var/lib/corca/corca.db --work-dir /tmp/pilot-drill --out /tmp/pilot-recovery.json
+      - name: Publish the verified image to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker tag "$CORCA_IMAGE" "$image"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          echo "Published \`$image\`" >> "$GITHUB_STEP_SUMMARY"
       - if: failure()
         run: docker compose logs --tail=100
       - if: always()

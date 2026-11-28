@@ -52,9 +52,9 @@ HTTP connection capacity does not increase analysis parallelism.
    no default password or public registration endpoint. This command enables
    sign-in immediately and refuses to bootstrap an existing account workspace.
    It does not restart the application or requeue running work.
-3. Reload `/app`, sign in, and open **Settings → Team & access**. Add named people with the
-   responder role unless they need to administer the deployment. Share initial
-   passwords privately; each person can change their own password.
+3. Reload `/app` and sign in. Use the [Access API](../api/README.md#accounts-and-audit)
+   to manage accounts. Assign the responder role to users who only need to
+   investigate incidents. Share initial passwords privately.
 4. Set `CORCA_REQUIRE_ACCOUNTS=1` in `.env` and run `docker compose up -d`.
    An account-required deployment refuses to start with an old/empty database
    that has no accounts. Keep this setting on restores and rollbacks.
@@ -177,8 +177,9 @@ and evidence, so review it before sharing externally.
 
 ## Alertmanager
 
-Open **Alerts → Connect Alertmanager**. Enter the CoRCA address reachable from your
-Alertmanager, copy the receiver, and merge it into your existing configuration.
+Open **Alerts → Connect alerts**. Enter the CoRCA address reachable from your
+Alertmanager, then use **Copy receiver** to merge the YAML into your configuration.
+Expand **Preview receiver YAML** to read or copy the snippet manually.
 Route the chosen alerts to receiver `corca`. Resolved notifications must be enabled
 (`send_resolved: true`) so the inbox can update firing episodes to resolved.
 The generated configuration follows the [official webhook receiver format](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config).
@@ -196,7 +197,7 @@ reported state/times, receipt counters, and diagnosis linkage are retained; full
 annotations and arbitrary webhook URLs are not retained. Treat alert summaries
 as operational data and apply your workspace/backup retention policy.
 
-**Test CoRCA receiver** (under Connection settings → Troubleshooting and advanced details) adds a clearly marked test receipt without starting a diagnosis.
+**Test CoRCA receiver** (under Connection settings → Receiver diagnostics) adds a clearly marked test receipt without starting a diagnosis.
 It does not verify the external address, routing, credentials in Alertmanager, or
 network path. Send a real firing alert from Alertmanager and verify it appears
 with its diagnosis; a repeat delivery reuses the job. A resolved update retains
@@ -279,7 +280,7 @@ is not provided. Choose volume capacity and backup retention for your team.
 
 ## Workspace navigation
 
-Diagnoses and each Settings tab have separate shareable URLs under `/app`, including `/app?view=team` for Team & access.
+Diagnoses and each Settings tab have separate shareable URLs under `/app`.
 Navigation and browser Back/Forward do not depend on telemetry setup. Diagnoses
 shows missing prerequisites in place; its setup button navigates only when chosen.
 Services restores saved service scope and dependencies after reload, without
