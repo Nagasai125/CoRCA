@@ -20,8 +20,7 @@ automatic remediation. SSO, MFA, and tenant isolation are not included.
   download reports. No monitoring connection is required; uploads are not retained.
 - **Review evaluations:** display published diagnosis, AI help, and software-check
   results with sample counts and provenance. Pipelines execute outside CoRCA.
-- **Work as a team:** use local administrator/responder accounts and shared history.
-  Bundled help works without an AI provider; generative answers are optional.
+- **Get help:** read the bundled guides or enable optional AI answers.
 
 Monitoring adapters: **Prometheus, Grafana Cloud Metrics, Datadog, Dynatrace,
 and New Relic**. OpenTelemetry can feed the connected metrics backend.
@@ -53,6 +52,20 @@ docker compose down           # Stop the app and preserve workspace data.
 ```
 
 `docker compose down -v` deletes the workspace volume.
+
+### Run the GitHub container image
+
+Successful default-branch builds publish a Linux x86-64 image to
+[GitHub Container Registry](https://github.com/Nagasai125/CoRCA/pkgs/container/corca),
+tagged with the source commit. From a checkout of that commit, start it with:
+
+```sh
+CORCA_IMAGE=ghcr.io/nagasai125/corca:$(git rev-parse HEAD) \
+  docker compose up -d --no-build --wait
+```
+
+Use the source build above for a native ARM image. The same Compose volume and
+[deployment settings](docs/guides/operations.md) apply to both builds.
 
 ## First investigation
 

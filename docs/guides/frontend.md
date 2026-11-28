@@ -14,12 +14,12 @@ color. Respect keyboard focus and reduced-motion settings.
 
 | Area | Customer task |
 | --- | --- |
-| Home | Find active problems, recent results, and incomplete setup |
-| Alerts | Review received Alertmanager episodes and linked diagnoses |
-| Diagnoses | Choose an incident time, start work, review history and evidence |
+| Home | See the next setup step, start a first diagnosis, or open a recent one |
+| Alerts | Review firing alerts or open **Past alerts** for resolutions and linked diagnoses |
+| Diagnoses | See the likely services, why they were flagged, and what to check next. Expand Full evidence for charts. |
 | Log analysis | Upload a file, inspect patterns and time buckets, download a report |
-| Evaluations | Review published quality evidence, sample counts, and acceptance checks |
-| Settings | Connect monitoring, discover services, and save dependencies and sensitivity. Open Team & access here to manage accounts and roles. |
+| Evaluations | See how many incidents had an exact cause match, compare with a baseline, and spot failed checks. Expand details for metrics and per-incident results. |
+| Settings | Connect monitoring, discover services, and save dependencies and sensitivity. |
 | Ask CoRCA | Read platform guidance and optional AI answers in a drawer |
 
 Internal query-string view names retain compatibility with existing links;
@@ -32,8 +32,19 @@ navigation handlers rather than replacing links with independent page reloads.
   automatic requests. Late responses must not replace newer filter results.
 - Diagnosis polling preserves expanded evidence and keyboard focus when the
   selected result has not changed. Job lifecycle and finding status are distinct.
-- Log charts expose exact counts and empty time buckets. Interactive selection
-  changes the readout without changing the plotted evidence.
+- Logs show recurring patterns first. Expand **Timeline** for the bucket table or
+  use the slider with the keyboard to read exact counts, including empty buckets.
+- Evaluation cohort details and published reports show score bars for metrics with
+  at least two samples. Single-sample scores and response times are text only.
+  **Evaluation history** groups published runs by dataset. Select a run name
+  to open its charts and report details.
+  Expand **View exact values & sample counts** in a published report for its table.
+  The donut summarizes two or more declared checks, not incidents; the counts
+  are also shown as text.
+- **Incident history and diagnoses** opens with the comparison chart. Rows are
+  comparable runs and columns are numbered incidents. Select a cell to see
+  confirmed causes, reported candidates, and the saved diagnosis when available.
+  Run labels stay visible while scrolling sideways.
 - Dependency exploration uses saved edges; exploring the map does not save edits
   or establish causality. Scores are relative evidence, not probabilities.
 - Help uses bundled `frontend/help-topics.json` plus optional server-side AI.

@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-Changes since the packaged 0.2.0 beta. No new release or version tag has been published.
+Changes since the packaged 0.2.0 beta.
+
+- GitHub Actions publishes the tested Docker image to GitHub Container Registry
+  by commit SHA after the default branch passes CI.
 
 ### Committee review workflow
 
@@ -41,6 +44,8 @@ Changes since the packaged 0.2.0 beta. No new release or version tag has been pu
 
 ### Frontend clarity
 
+- Shortened workspace guidance and evaluation summaries. Published reports,
+  pipeline commands, and advanced diagnosis details open on demand.
 - Added About CoRCA with the installed version, diagnosis methods, and links to
   setup, evaluations, and project resources.
 
@@ -52,8 +57,8 @@ Changes since the packaged 0.2.0 beta. No new release or version tag has been pu
 - Help and empty evaluation views remove repeated guidance. Login hides
   workspace actions, hidden search fields no longer capture keyboard shortcuts,
   and responder prerequisites explain which changes need an administrator.
-- Team controls use consistent alignment without duplicate self-management
-  actions. The landing page now correctly describes individual account support.
+- Removed Team & access from Settings. Deployments can still require sign-in
+  and manage accounts through the Access API.
 - Services now leads with the inventory, aligns dependency/sensitivity controls
   beside it, and keeps the dependency explorer in a closed disclosure.
 - Duplicate setup explanations and the redundant missing-metrics column are

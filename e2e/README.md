@@ -15,6 +15,41 @@ with controlled API responses. It does not save workspace data or verify live
 vendor connectivity. The full workflow below uses a separate, writable test
 workspace and synthetic monitoring data.
 
+`uv run --no-sync --with playwright python -m e2e.check_sparse_browser` starts a
+disposable server and checks Evaluations at 1440px and 375px. One run with one
+case gets a text rank and timing, not a heatmap or histogram. Two runs exercise
+the heatmap, rank stacks, timing histogram, and historical diagnosis drilldown.
+Incident history screenshots are saved in `results/sparse-browser/`.
+
+### Published defense workspace
+
+Use a **disposable copy** of a [defense package](../docs/guides/defense.md), not
+an existing service or the original database. From the repository root:
+
+```sh
+review=$(mktemp -d)
+unzip -j results/defense-review-2026-11-20-v1/committee-review.zip CoRCA/review/workspace.db -d "$review"
+uv run --no-sync python -m scripts.defense serve --out "$review" --port 0
+```
+
+In a second terminal, use the loopback URL printed by that server:
+
+```sh
+uv run --no-sync python e2e/check_defense_browser.py --mode full --url "$URL" --output e2e/shots/defense-full
+```
+
+`full` requires the published local concurrent-fault BARO CoRCA primary and its
+Top-1 primary baseline. It switches from no comparison to a numeric cause-set
+F1 difference on both desktop and 375px mobile; a missing run fails the check.
+For a synthetic demo package, extract its database into a **new** temporary
+directory, serve it the same way, and use `--mode demo --output e2e/shots/defense-demo`.
+Demo mode checks the named synthetic run and does not certify a comparison.
+Both modes open the chart and history sections, open Pipeline tools, and drill into a reviewed diagnosis
+on both layouts without publishing anything. They download diagnosis evidence on
+desktop. Stop the disposable server with Ctrl+C.
+
+### Joint telemetry
+
 The joint-telemetry check imports synthetic metric, log, and trace files through
 the browser, then verifies the saved evidence, repair estimate, probability
 abstention, download, re-run, and mobile layout. It **saves test jobs**; use a
@@ -56,6 +91,6 @@ refuses an occupied application port, and exits nonzero if startup fails. It is
 intended for an interactive terminal; process-supervising runners should start
 `backend.api` in their own managed foreground session using the same database and
 port. Set `CORCA_E2E_CHROMIUM` only when intentionally using a preinstalled browser;
-otherwise Playwright uses its matching installed Chromium. All nine workspace
-views are checked through their actual query-string routes during persistence
-acceptance. Test state, screenshots, logs, and exports remain ignored by Git.
+otherwise Playwright uses its matching installed Chromium. Persistence
+acceptance opens workspace views through their query-string routes. Test state,
+screenshots, logs, and exports remain ignored by Git.
