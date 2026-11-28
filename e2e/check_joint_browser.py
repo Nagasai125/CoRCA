@@ -46,10 +46,27 @@ def main():
         assert job['result']['root_causes'], job
         assert job['result']['structural_model']['available'], job['result']['structural_model']
         page.reload()
+        heading = page.locator('#detail h1')
+        for service in job['result']['root_causes']:
+            expect(heading).to_contain_text(service)
+        expect(page.get_by_text('Next check', exact=True)).to_be_visible()
+        facts = page.get_by_role('region', name='Diagnosis takeaway').locator('dd').all()
+        assert len(facts) >= 2
+        assert max(fact.bounding_box()['x'] for fact in facts) - min(fact.bounding_box()['x'] for fact in facts) <= 1
+        expect(page.locator('.ref-signal-chart').first).to_be_hidden()
+        review = page.get_by_text('Candidate scores & outcome review', exact=True)
+        review.click()
+        expect(page.get_by_role('button', name='Confirm', exact=True).first).to_be_visible()
+        review.click()
+        page.screenshot(path=str(args.output/'joint-desktop.png'), full_page=True)
+        page.get_by_role('button', name='Service map', exact=True).click()
+        page.get_by_role('button', name='Full evidence', exact=True).click()
+        expect(page.locator('.ref-signal-chart').first).to_be_visible()
+        expect(page.get_by_role('heading', name='Combined telemetry', exact=True)).to_be_hidden()
+        page.get_by_text('Analysis details', exact=True).click()
         for title in ('Combined telemetry', 'Candidate reliability', 'Estimated effect of repair'):
             expect(page.get_by_role('heading', name=title, exact=True)).to_be_visible()
         expect(page.locator('.ref-signal-row')).to_have_count(5)
-        page.screenshot(path=str(args.output/'joint-desktop.png'), full_page=True)
         page.locator('#detail .ref-technical summary').click()
         with page.expect_download() as downloaded:
             page.get_by_role('button', name='Download evidence', exact=True).click()
@@ -65,9 +82,14 @@ def main():
         assert rerun['result']['fusion']==job['result']['fusion']
         page.set_viewport_size({'width':375, 'height':950})
         page.reload()
-        expect(page.get_by_role('heading', name='Combined telemetry', exact=True)).to_be_visible()
+        expect(heading).to_contain_text(job['result']['root_causes'][0])
+        expect(page.locator('.ref-signal-chart').first).to_be_hidden()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.screenshot(path=str(args.output/'joint-mobile.png'), full_page=True)
+        page.get_by_text('Charts, data coverage & investigation', exact=True).click()
+        page.get_by_text('Analysis details', exact=True).click()
+        expect(page.get_by_role('heading', name='Combined telemetry', exact=True)).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.goto(args.url.rstrip('/')+'/app?view=diagnoses')
         page.click('#import-open')
         expect(page.locator('#import-submit')).to_be_visible()
@@ -83,6 +105,24 @@ def main():
         path = '/v1/diagnoses/' + wrapped['id']
         evidence = page.request.get(args.url + path + '/evidence').json()
         assert {s['modality'] for s in evidence['series']} == {'metrics', 'logs', 'traces'}
+        for status, roots, badge in (
+            ('partial_unexplained', ['api', 'store'], 'Partial: unexplained symptoms'),
+            ('partial_timeout', ['api'], 'Partial: timed out'),
+            ('partial_timeout', [], 'Partial: timed out'),
+            ('no_significant_anomaly', [], 'No anomaly'),
+            ('insufficient_evidence', [], 'Insufficient data'),
+        ):
+            result = dict(wrapped['result'], status=status, root_causes=roots)
+            page.route('**/v1/diagnoses?limit=200', lambda route: route.fulfill(json=[dict(wrapped, result=result)]))
+            page.goto(args.url + '/app?view=diagnoses#' + wrapped['id'])
+            page.reload()
+            expect(page.locator('.ref-incident-meta strong')).to_have_text(badge)
+            if roots:
+                expect(heading).to_contain_text(', '.join(roots))
+            else:
+                page.get_by_role('button', name='Review data coverage').click()
+                expect(page.get_by_role('heading', name='Data coverage', exact=True)).to_be_visible()
+            page.unroute('**/v1/diagnoses?limit=200')
         for status in ('failed', 'cancelled'):
             # Present a result-less history row without racing the worker; the rerun API is real.
             page.route('**/v1/diagnoses?limit=200', lambda route: route.fulfill(json=[dict(wrapped, status=status, result=None)]))

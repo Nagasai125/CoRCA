@@ -115,7 +115,9 @@ and [OpenTelemetry/Prometheus integration](https://opentelemetry.io/docs/compati
   an older database. Existing history is retained; the new SQLite column and
   settings table are added in place.
 - This is a shared workspace with direct access by default. Anyone who can reach
-  the deployment can change its settings. Enable named accounts under **Settings → Team & access** before sharing it. Administrators manage setup, responders investigate, and configuration changes have actor-attributed activity. SSO, MFA, and tenant isolation remain unavailable.
+  the deployment can change its settings. Enable [deployment sign-in](operations.md#individual-access)
+  before sharing it. Administrators manage setup and responders investigate.
+  Configuration changes record who made them. SSO, MFA, and tenant isolation remain unavailable.
 - The diagnosis input limit is 199 metric columns plus time. Narrow service scope
   or queries for larger fleets. Discovery visibility is limited to what the
   configured queries and provider return; it is not a complete infrastructure
