@@ -53,6 +53,33 @@
     const peers=evaluationRuns(runs).filter(r=>r===run||comparable(run,r)),index=peers.indexOf(run);
     return peers.slice(index,index+8).reverse();
   }
+  function comparisonHistory(h,runs,openPair){
+    const groups=[];
+    for(const run of runs){
+      if(!run.dataset_id)continue;
+      const group=groups.find(item=>comparable(item.latest,run));
+      if(group)group.earlier.push(run);
+      else groups.push({latest:run,earlier:[]});
+    }
+    return groups.filter(group=>group.earlier.length).map(({latest,earlier})=>{
+      const latestStats=stats(latest.cases);
+      const date=latest.completed_at?new Date(latest.completed_at).toLocaleDateString([], {dateStyle:'medium'}):'';
+      const rows=earlier.map(run=>{
+        const previous=stats(run.cases);
+        const change=(key,format)=>previous.n&&latestStats.n
+          ? `${format(previous.setTotals[key]/previous.n)} → ${format(latestStats.setTotals[key]/latestStats.n)}`
+          : 'Not measured';
+        return h('tr',{},h('th',{scope:'row'},runLabel(run)),
+          h('td',{},change('f1',v=>v.toFixed(3))),h('td',{},change('complete',v=>(v*100).toFixed(1)+'%')),
+          h('td',{},h('button',{type:'button',class:'link-button','aria-label':`Compare ${runLabel(latest)} with ${runLabel(run)} · ${latest.scope}`,
+            onclick:()=>openPair(latest,run)},'Compare')));
+      });
+      return h('section',{class:'ref-comparison-group'},h('h3',{},latest.scope),
+        h('p',{class:'hint'},`Earlier runs → ${runLabel(latest)}`,date?' · '+date:null),
+        h('div',{class:'table-wrap'},h('table',{},h('caption',{class:'sr'},`Comparison history for ${latest.scope}`),
+          h('thead',{},h('tr',{},['Earlier run','Cause-set F1','Exact match rate','Details'].map(label=>h('th',{scope:'col'},label)))),h('tbody',{},rows))));
+    });
+  }
   function evaluationScope(h,run,hasChecks){
     const descriptions={
       controlled_drill:['Controlled fault test','These scores measure performance on known, injected faults. Production accuracy needs separate validation.'],
@@ -86,20 +113,32 @@
     if(usable.some(r=>String(r.id)===state.runId))runSelect.value=state.runId;
     const compare=h('select',{'aria-label':'Compare evaluation with'}),body=h('div',{});
     const runDescription=h('span',{}),runDate=h('span',{}),pipeline=h('span',{});
+    const disclosure=(label,...children)=>h('details',{class:'card setup-section',open:state.sections?.[label],ontoggle:e=>{if(e.currentTarget.isConnected)(state.sections??={})[label]=e.currentTarget.open;}},h('summary',{},label),...children);
+    const comparisons=comparisonHistory(h,usable,(run,baseline)=>{
+      state.runId=runSelect.value=String(run.id);
+      state.compareId=String(baseline.id);
+      prepare(true);
+      compare.focus();
+    });
+    const savedComparisons=comparisons.length?disclosure('Comparison history',...comparisons):null;
+    const browse=savedComparisons?h('button',{type:'button',class:'link-button',onclick:()=>{
+      savedComparisons.open=true;
+      savedComparisons.querySelector('summary').focus();
+    }},'Open comparison history'):null;
     const header=h('header',{class:'ref-eval-heading'},
       h('div',{class:'pagehead'},h('h1',{},'Evaluations'),h('div',{class:'ref-eval-controls'},pipeline,refresh)),
       h('div',{class:'card ref-eval-selection'},
         h('div',{class:'ref-eval-filters'},
           h('label',{},h('span',{},'Evaluation run'),runSelect),
           h('label',{},h('span',{},'Compare with'),compare)),
-        h('div',{class:'ref-run-meta'},runDescription,runDate)));
+        h('div',{class:'ref-run-meta'},runDescription,runDate,browse)));
     host.replaceChildren(header,body);
-    const disclosure=(label,...children)=>h('details',{class:'card setup-section',open:state.sections?.[label],ontoggle:e=>{if(e.currentTarget.isConnected)(state.sections??={})[label]=e.currentTarget.open;}},h('summary',{},label),...children);
     let selectedCase=state.caseId||null,page=state.page||0;
     function prepare(resetPage=false){
       const run=usable.find(r=>String(r.id)===runSelect.value),saved=state.runId===runSelect.value&&Object.hasOwn(state,'compareId'),old=saved?state.compareId:'';
       const peers=usable.filter(r=>r!==run&&comparable(run,r));
-      compare.replaceChildren(h('option',{value:''},'No comparison'),...peers.map(runOption));
+      compare.disabled=!peers.length;
+      compare.replaceChildren(h('option',{value:''},peers.length?'No comparison':'No run covers the same incidents'),...peers.map(runOption));
       const previous=usable.slice(usable.indexOf(run)+1).find(r=>comparable(run,r));
       compare.value=saved&&old==='' || peers.some(r=>String(r.id)===old) ? old : previous?String(previous.id):'';
       if(resetPage||state.runId!==runSelect.value){page=0;selectedCase=null;state.caseRunId=null;}render();
@@ -126,7 +165,7 @@
       runDescription.textContent=`${run.cases.length} labelled · ${run.evidence_kind.replaceAll('_',' ')}`;
       runDate.textContent=run.completed_at?new Date(run.completed_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
       runSelect.title=run.name;
-      compare.title=previous?.name||'No comparison';
+      compare.title=previous?.name||(compare.disabled?'No run covers the same incidents':'No comparison');
       pipeline.replaceChildren(run.pipeline_url?h('a',{class:'btn',href:run.pipeline_url,target:'_blank',rel:'noopener noreferrer'},'Open pipeline ↗'):h('button',{type:'button',class:'btn',onclick:()=>openTools?.()},'Pipeline tools'));
       const checks=run.gates||[],failed=checks.filter(g=>g.status==='fail').length;
       const setMetrics=h('div',{class:'eval-kpis ref-set-metrics'},
@@ -252,7 +291,7 @@
       const checkPanel=disclosure('Acceptance checks and thresholds');
       for(const check of checks){const top=check.name.toLowerCase().includes('top-3'),time=check.name.toLowerCase().includes('time');checkPanel.append(h('div',{class:'ref-check-row'},h('span',{class:'ref-check-pill '+check.status},check.status==='pass'?'Pass':check.status==='fail'?'Fail':'Not run'),h('strong',{},check.name),top?range(s.top3,s.n,before?.top3,before?.n,targets.top3):time?durationRange.cloneNode(true):h('span',{}),h('p',{},check.criterion)));}
       const definitions=h('p',{class:'hint'},'An exact match requires a completed diagnosis with all causes and no extras. F1 balances misses and extra candidates. Failed fault cases count in both.');
-      body.replaceChildren(result,...(checks.length?[checkPanel]:[]),
+      body.replaceChildren(result,...(savedComparisons?[savedComparisons]:[]),...(checks.length?[checkPanel]:[]),
         disclosure('Incident history and diagnoses',grid,multi&&changes?h('div',{class:'eval-split'},trend,changes):multi?trend:changes),
         disclosure('Detailed metrics and charts',definitions,setMetrics,metrics,h('div',{class:'eval-split equal'},types,duration)),
         disclosure('Evaluation scope and limitations',evaluationScope(h,run,checks.length>0)));
