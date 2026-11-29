@@ -80,7 +80,8 @@ test('evaluation history orders completed runs and stays anchored at an older se
   function h(tag,props={},...children){
     const node={tag,props,dataset:{case:props['data-case']},children:children.flat().filter(c=>c!=null),events:{},classList:{add(){}},
       append(...items){this.children.push(...items.flat().filter(c=>c!=null));},replaceChildren(...items){this.children=items.flat().filter(c=>c!=null);},
-      setAttribute(name,value){this.props[name]=String(value);},addEventListener(name,fn){this.events[name]=fn;},cloneNode(){return {...this};},scrollIntoView(){}};
+      setAttribute(name,value){this.props[name]=String(value);},addEventListener(name,fn){this.events[name]=fn;},cloneNode(){return {...this};},scrollIntoView(){},
+      focus(){this.focused=true;},querySelector(tag){return this.children.find(child=>child?.tag===tag);}};
     Object.defineProperty(node,'value',{get(){return this.selectedValue??(this.tag==='select'?this.children[0]?.props.value:'')??'';},set(value){this.selectedValue=String(value);}});
     return node;
   }
@@ -110,9 +111,37 @@ test('sparse history keeps a bounded grid and accessible cells for long run name
   assert.ok(chart.children.findIndex(n=>n.props.class?.includes('case-grid-scroll')) <
     chart.children.findIndex(n=>n.props.class==='case-history'));
   assert.equal(grid.props.style,'width:calc(var(--run-column) + 1 * 1.875rem)');
-  assert.deepEqual(nodes.filter(n=>n.props.scope==='row').map(n=>n.children[0]),[name+1,name+2]);
+  assert.deepEqual(all(grid).filter(n=>n.props.scope==='row').map(n=>n.children[0]),[name+1,name+2]);
   assert.deepEqual(nodes.filter(n=>n.props.class==='case-cell').map(n=>n.props['aria-label']),[`Incident #1, DB, ${name}1: not found`,`Incident #1, DB, ${name}2: rank 1`]);
   assert.match(JSON.stringify(host),/Got better · 1/);
+});
+
+test('comparison history opens a matching pair from a run with no peers',()=>{
+  const host=h('div'),state={runId:'synthetic'};
+  const completed_at='2026-11-20T18:00:00Z';
+  const benchmark={scope:'Benchmark',dataset_id:'fixed',evidence_kind:'controlled_drill',cases:[incident()]};
+  const latest={...benchmark,id:'latest',name:'CoRCA',completed_at};
+  const earlier={...benchmark,id:'earlier',name:'Top-1',completed_at:'2026-11-19T18:00:00Z',
+    cases:[incident({predicted:['wrong']})]};
+  const relabeled={...earlier,id:'relabeled',name:'Different truth',
+    cases:[incident({truth:['other']})]};
+  const synthetic={id:'synthetic',name:'Example cases',scope:'Synthetic',dataset_id:'other',
+    evidence_kind:'synthetic',completed_at:'2026-11-29T18:00:00Z',cases:[incident()]};
+  visuals.evaluations({host,h,runs:[synthetic,earlier,relabeled,latest],state});
+  const nodes=all(host),compare=nodes.find(n=>n.props['aria-label']==='Compare evaluation with');
+  assert.ok(compare.disabled);
+  assert.equal(compare.children[0].children[0],'No run covers the same incidents');
+  const panel=nodes.find(n=>n.tag==='details'&&n.children[0].children.includes('Comparison history'));
+  assert.match(JSON.stringify(panel),/0\.000 → 1\.000/);
+  assert.match(JSON.stringify(panel),/0\.0% → 100\.0%/);
+  assert.doesNotMatch(JSON.stringify(panel),/Different truth/);
+  nodes.find(n=>n.children.includes('Open comparison history')).props.onclick();
+  assert.equal(panel.open,true);
+  all(panel).find(n=>n.props['aria-label']==='Compare CoRCA with Top-1 · Benchmark').props.onclick();
+  assert.equal(state.runId,'latest');
+  assert.equal(state.compareId,'earlier');
+  assert.ok(!compare.disabled);
+  assert.match(JSON.stringify(host.children[1].children[0]),/vs 0\.000 for Top-1 \(\+1\.000\)/);
 });
 
 test('evaluation rerenders retain selected run, explicit no comparison, case, and incident page',()=>{
