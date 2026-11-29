@@ -26,6 +26,45 @@ def sign_in(client, username="owner", password=PASSWORD):
     return client.post('/v1/access/login',json={"username":username,"password":password})
 
 
+def test_public_workspace_exposes_console_actions_without_exposing_accounts(tmp_path, monkeypatch):
+    database, access, owner = workspace(tmp_path)
+    monkeypatch.setenv('CORCA_ALLOWED_SOURCE_HOSTS', 'metrics.example.com')
+    monkeypatch.setenv('CORCA_HELP_AI', '1')
+    monkeypatch.setenv('CORCA_HELP_MODEL', 'fixture-model')
+    monkeypatch.setenv('OPENAI_API_KEY', 'fixture-provider-key')
+    approved = {'prometheus_url': 'https://metrics.example.com', 'queries': {'cpu': 'example_cpu'}}
+    with TestClient(create_app(TOKEN, db_path=database, public_workspace=True)) as client:
+        session = client.get('/v1/access/session').json()
+        assert session['public_workspace'] and not session['enabled'] and session['user'] is None
+        assert sign_in(client).status_code == 409
+        assert client.get('/v1/access/users').status_code == 404
+        assert client.get('/v1/access/audit').status_code == 404
+        assert client.post('/v1/access/users/'+owner['id']+'/password', json={'password': RESPONDER_PASSWORD}).status_code == 409
+        assert client.get('/v1/diagnoses').status_code == 200
+        assert client.get('/v1/evaluations').status_code == 200
+        assert not client.get('/v1/help').json()['ai_enabled']
+        assert client.post('/v1/alerts/test').status_code == 200
+        hook = {'status': 'resolved', 'groupKey': 'service-test', 'alerts': []}
+        assert client.post('/v1/alerts', json=hook).status_code == 403
+        assert client.post('/v1/alerts', json=hook, headers={'Authorization': 'Bearer '+TOKEN}).status_code == 200
+        assert client.get('/v1/config', headers={'X-API-Key': TOKEN}).status_code == 403
+        for endpoint in ('http://localhost', 'https://unapproved.example', 'https://metrics.example.com:9443'):
+            forbidden = client.post('/v1/connections', json={'source': {**approved, 'prometheus_url': endpoint}})
+            assert forbidden.status_code == 422
+        with_ref = client.post('/v1/connections', json={'source': {**approved, 'token_env': 'CORCA_TELEMETRY_KEY'}})
+        assert with_ref.status_code == 422
+        with_secret = client.post('/v1/connections', json={'source': approved, 'credentials': {'token': 'fixture-key'}})
+        assert with_secret.status_code == 422 and 'fixture-key' not in with_secret.text
+        assert client.post('/v1/connections', json={'source': approved}).status_code == 200
+        assert client.get('/v1/config').json()['prometheus']
+    assert access.users()[0]['id'] == owner['id']
+    with pytest.raises(ValueError, match='mutually exclusive'):
+        create_app(TOKEN, db_path=database, public_workspace=True, require_accounts=True)
+    with pytest.raises(ValueError, match='cannot use saved or server-side'):
+        create_app(TOKEN, db_path=tmp_path/'credentialled.db', public_workspace=True,
+                   source={**approved, 'token_env': 'CORCA_TELEMETRY_KEY'})
+
+
 def test_roles_enforced_on_every_configuration_path_and_service_key_is_scoped(tmp_path):
     database, access, owner = workspace(tmp_path)
     access.create_user("responder",RESPONDER_PASSWORD,"responder",{"id":owner['id'],"name":"owner"})
