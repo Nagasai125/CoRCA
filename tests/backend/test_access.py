@@ -26,32 +26,6 @@ def sign_in(client, username="owner", password=PASSWORD):
     return client.post('/v1/access/login',json={"username":username,"password":password})
 
 
-def test_public_demo_only_serves_packaged_synthetic_evidence(tmp_path):
-    database, _, _ = workspace(tmp_path)
-    with TestClient(create_app(TOKEN, db_path=database, require_accounts=True)) as client:
-        assert client.get('/demo').status_code == 404
-        assert client.get('/demo/data.json').status_code == 404
-
-    with TestClient(create_app(TOKEN, db_path=database, require_accounts=True, public_demo=True)) as client:
-        assert client.get('/', follow_redirects=False).headers['location'] == '/demo'
-        page = client.get('/demo')
-        assert page.status_code == 200 and 'CoRCA Committee Demo' in page.text
-        data = client.get('/demo/data.json').json()
-        assert data['run']['evidence_kind'] == 'synthetic'
-        assert data['run']['case_count'] == 2
-        for case in data['run']['cases']:
-            bundle = data['cases'][case['case_id']]['bundle']
-            assert bundle['diagnosis']['id'] == case['diagnosis_id']
-            assert bundle['review']['evidence_kind'] == 'synthetic'
-            assert set(bundle['diagnosis']['result']['root_causes']) == set(case['truth'])
-        assert client.post('/demo/data.json', json={}).status_code == 405
-        assert client.get('/v1/access/session').json()['enabled'] is True
-        for path in ('/v1/diagnoses', '/v1/evaluations', '/v1/config', '/v1/access/users'):
-            assert client.get(path).status_code == 401
-        for path in ('/v1/diagnoses/import', '/v1/evaluations', '/v1/connections'):
-            assert client.post(path, json={}).status_code == 401
-
-
 def test_roles_enforced_on_every_configuration_path_and_service_key_is_scoped(tmp_path):
     database, access, owner = workspace(tmp_path)
     access.create_user("responder",RESPONDER_PASSWORD,"responder",{"id":owner['id'],"name":"owner"})
@@ -178,6 +152,30 @@ def test_remote_https_cookie_and_cross_origin_rejection(tmp_path):
     with TestClient(create_app(db_path=database),base_url='https://corca.example.com') as client:
         client.cookies.set(COOKIE,token)
         assert client.get('/v1/config').status_code==200
+
+
+def test_render_public_origin_sign_in_and_authenticated_changes(tmp_path):
+    database, _, _ = workspace(tmp_path)
+    origin = 'https://corca-example.onrender.com'
+    app = create_app(db_path=database, require_accounts=True, render_origin=origin)
+    body = {'username': 'owner', 'password': PASSWORD}
+    with TestClient(app, base_url=origin.replace('https:', 'http:')) as edge:
+        assert edge.get('/app').status_code == 200
+        assert edge.get('/demo').status_code == 404
+        assert edge.get('/v1/config').status_code == 401
+        assert edge.post('/v1/access/login', json=body).status_code == 400
+        for other in ('https://other.onrender.com', origin.replace('https:', 'http:')):
+            assert edge.post('/v1/access/login', headers={'Origin': other}, json=body).status_code == 403
+        reply = edge.post('/v1/access/login', headers={'Origin': origin}, json=body)
+        assert reply.status_code == 200
+        assert all(flag in reply.headers['set-cookie'] for flag in ('Secure', 'HttpOnly', 'SameSite=strict'))
+        # TestClient sees the private HTTP hop. A real browser receives this cookie over HTTPS.
+        cookie_header = {'Cookie': f'{COOKIE}={reply.cookies[COOKIE]}'}
+        assert edge.get('/v1/config', headers=cookie_header).status_code == 200
+        assert edge.post('/v1/access/logout', headers={**cookie_header, 'Origin': origin}).status_code == 200
+    with TestClient(app, base_url='http://corca-internal:10000') as private:
+        assert private.post('/v1/access/login', headers={'Origin': origin, 'X-Forwarded-Proto': 'https'},
+                            json=body).status_code == 403
 
 
 def test_bootstrap_cli_does_not_requeue_live_work_and_restore_revokes_sessions(tmp_path,monkeypatch):

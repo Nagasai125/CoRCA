@@ -64,6 +64,11 @@ HTTP connection capacity does not increase analysis parallelism.
    the backend or trust arbitrary forwarded headers. Loopback HTTP is supported
    for local development.
 
+   On Render web services, CoRCA uses the platform-provided `RENDER_EXTERNAL_URL`
+   as the browser origin. Open that exact HTTPS URL to sign in. Render enforces
+   HTTPS at the public edge and forwards to the app over its private network.
+   Keep the service's private network restricted to trusted workloads.
+
 | Capability | Responder | Administrator |
 | --- | --- | --- |
 | Read shared diagnoses, alerts, service coverage, and integration metadata | Yes | Yes |
