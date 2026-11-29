@@ -69,6 +69,14 @@ HTTP connection capacity does not increase analysis parallelism.
    HTTPS at the public edge and forwards to the app over its private network.
    Keep the service's private network restricted to trusted workloads.
 
+For a deliberately public deployment, set `CORCA_PUBLIC_WORKSPACE=1` and unset
+`CORCA_REQUIRE_ACCOUNTS`. Anyone with the URL can use the full console and read
+or change shared incident and evaluation data. Use a database that can be
+published. Account management is disabled and Alertmanager delivery still uses
+its service token. Public telemetry connections accept credential-free HTTPS
+Prometheus endpoints on port 443, from hosts listed by the operator in
+`CORCA_ALLOWED_SOURCE_HOSTS`. Help uses the built-in guides.
+
 | Capability | Responder | Administrator |
 | --- | --- | --- |
 | Read shared diagnoses, alerts, service coverage, and integration metadata | Yes | Yes |
