@@ -25,7 +25,7 @@ import pandas as pd
 import requests
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from starlette.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -478,7 +478,9 @@ def calibration_thresholds(calibration):
     return thresholds
 
 
-def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=None, db_path=None, fetch=fetch_window, max_pending=100, require_accounts=False, help_bot=None, evaluation_token=None, public_demo=False):
+def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=None, db_path=None,
+               fetch=fetch_window, max_pending=100, require_accounts=False, help_bot=None,
+               evaluation_token=None, render_origin=None):
     if evaluation_token is not None and (len(evaluation_token)<16 or evaluation_token==token):
         raise ValueError("Use a separate evaluation publisher token of at least 16 characters")
     if token is not None and len(token) < 16:
@@ -566,10 +568,18 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
         return JSONResponse({"detail": "Invalid connection fields. Check the provider and credential values." if request.url.path == "/v1/connections" else "Invalid evaluation summary. Check its schema, metrics, and timestamps; include no secrets." if request.url.path == "/v1/evaluations" else "Enter a question of 1–2,000 characters and at most six recent messages." if request.url.path == "/v1/help/ask" else "Invalid account fields. Check the username and password requirements."}, status_code=422)
 
 
+    render_host = urlsplit(render_origin).netloc if render_origin else None
+
+    def browser_origin(request):
+        # Render enforces HTTPS at its public hostname before forwarding to the private service.
+        if render_host and request.url.netloc == render_host:
+            return render_origin
+        return str(request.base_url).rstrip("/")
+
     @app.middleware("http")
     async def response_headers(request, call_next):
         origin = request.headers.get("origin")
-        if request.method not in ("GET", "HEAD", "OPTIONS") and origin and origin != str(request.base_url).rstrip("/"):
+        if request.method not in ("GET", "HEAD", "OPTIONS") and origin and origin != browser_origin(request):
             return JSONResponse({"detail": "Cross-origin workspace changes are not allowed"}, status_code=403)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -625,14 +635,18 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     def login(body: LoginRequest, request: Request):
         if not access or not access.enabled():
             raise HTTPException(409, "Individual access is not enabled")
-        if request.url.scheme != "https" and request.url.hostname not in ("localhost","127.0.0.1","::1"):
+        origin = browser_origin(request)
+        if render_origin and (origin != render_origin or request.headers.get("origin") != render_origin):
+            raise HTTPException(400, "Open CoRCA at its public HTTPS address to sign in")
+        secure = origin.startswith("https://")
+        if not secure and request.url.hostname not in ("localhost","127.0.0.1","::1"):
             raise HTTPException(400, "Use HTTPS to sign in to a remote deployment")
         session_token, actor = access.login(body.username,body.password.get_secret_value(), request.client.host if request.client else "unknown")
         previous = request.cookies.get(COOKIE)
         if previous and (previous_actor := access.resolve(previous)):
             access.logout(previous,previous_actor)
         response = JSONResponse({"user":actor})
-        response.set_cookie(COOKIE,session_token,max_age=SESSION_SECONDS,httponly=True,secure=request.url.scheme == "https",samesite="strict",path="/")
+        response.set_cookie(COOKIE,session_token,max_age=SESSION_SECONDS,httponly=True,secure=secure,samesite="strict",path="/")
         return response
 
     @app.post("/v1/access/logout")
@@ -748,10 +762,6 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     landing, console = (web / "index.html").read_text(), (web / "app.html").read_text()
     app.mount("/assets/fonts", StaticFiles(directory=web / "fonts"), name="console-fonts")
 
-    @app.get('/assets/workspace.css', include_in_schema=False)
-    def workspace_styles():
-        return FileResponse(web / 'workspace.css', media_type='text/css')
-
     @app.get('/assets/workspace-visuals.js',include_in_schema=False)
     def workspace_visuals():
         return FileResponse(web/'workspace-visuals.js',media_type='application/javascript')
@@ -762,18 +772,7 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def home():
-        if public_demo:
-            return RedirectResponse('/demo')
         return landing
-
-    if public_demo:
-        @app.get('/demo', include_in_schema=False)
-        def committee_demo():
-            return FileResponse(web / 'demo.html', media_type='text/html')
-
-        @app.get('/demo/data.json', include_in_schema=False)
-        def committee_demo_data():
-            return FileResponse(web / 'demo-data.json', media_type='application/json')
 
     console = console.replace("__CORCA_APP_VERSION__", app.version)
 
@@ -1284,9 +1283,10 @@ def main():
     if source is not None:
         Path(args.db).parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO)
+    on_render = os.getenv("RENDER") == "true" and os.getenv("RENDER_SERVICE_TYPE") == "web"
     uvicorn.run(create_app(token, thresholds, source=source, db_path=args.db, max_pending=args.max_pending,
                            evaluation_token=evaluation_token, require_accounts=os.getenv("CORCA_REQUIRE_ACCOUNTS") == "1",
-                           public_demo=os.getenv("CORCA_PUBLIC_DEMO") == "1"),
+                           render_origin=os.getenv("RENDER_EXTERNAL_URL") if on_render else None),
                 host=args.host, port=args.port, timeout_keep_alive=5,
                 # Includes idle browser keep-alives; expensive work has separate admission limits.
                 limit_concurrency=64, timeout_graceful_shutdown=70)
