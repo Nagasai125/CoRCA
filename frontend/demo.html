@@ -12,8 +12,10 @@
   .demo-header nav { display:flex; gap:8px; }
   .demo-header [aria-current=page] { background:var(--selected); }
   .demo-cases { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+  .demo-cases .card { display:flex; flex-direction:column; align-items:flex-start; }
   .demo-cases .card h2 { margin-bottom:8px; }
-  .demo-cases .card .btn { margin-top:8px; }
+  .demo-cases .card p { margin-bottom:16px; }
+  .demo-cases .card .btn { margin-top:auto; }
 </style>
 </head>
 <body>
@@ -82,11 +84,11 @@
         download:() => download(bundle), back:() => location.assign("/demo")});
       return;
     }
-    view.replaceChildren(h("div",{class:"pagehead"},h("div",{},h("h1",{},"Explore two CoRCA diagnoses"),
+    view.replaceChildren(h("div",{},h("div",{class:"pagehead"},h("div",{},h("h1",{},"Explore two CoRCA diagnoses"),
       h("p",{},"See how CoRCA handles a healthy window and an incident with two simultaneous faults."))),
       id ? h("p",{class:"hint",role:"status"},"That demo case is unavailable. Choose a case below.") : null,
       h("div",{class:"demo-cases"},records.map(record => h("article",{class:"card"},
-        h("h2",{},record.title),h("p",{},record.description),h("a",{class:"btn primary",href:caseURL(record.id)},"Open "+record.title.toLowerCase())))));
+        h("h2",{},record.title),h("p",{},record.description),h("a",{class:"btn primary",href:caseURL(record.id)},"Open "+record.title.toLowerCase()))))));
   }
   openDemo().catch(() => view.replaceChildren(h("p",{class:"error",role:"alert"},"The demo could not load. Reload this page to try again.")));
 })();
