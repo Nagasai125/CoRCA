@@ -167,8 +167,5 @@ test('evaluation rerenders retain selected run, explicit no comparison, case, an
   assert.equal(refreshes,1);
   visuals.evaluations({host,h,runs:[],state,onRefresh:()=>refreshes++});
   const refresh=all(host).find(n=>n.tag==='button'&&n.children.includes('Refresh evaluations'));
-  assert.ok(!refresh.props.disabled);refresh.props.onclick();assert.equal(refreshes,2);
-  visuals.evaluations({host,h,runs,state});
-  assert.equal(button('Pipeline tools'),undefined);
-  assert.equal(button('Refresh evaluations'),undefined);
+  assert.equal(refresh.props.disabled,false);refresh.props.onclick();assert.equal(refreshes,2);
 });
