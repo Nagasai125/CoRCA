@@ -2000,7 +2000,7 @@ OTEL_METRIC_EXPORT_INTERVAL=15000</pre>
     $("view-services").querySelector(".pagehead p").textContent = responder ? "Administrators configure services." : "";
     if (sessionInfo.enabled && !sessionInfo.user) { showAccountLogin(); return false; }
     $("account-login").hidden = true; $("shell").hidden = false;
-    $("account-name").textContent = sessionInfo.user ? `${sessionInfo.user.name} · ${sessionInfo.user.role === "administrator" ? "Administrator" : "Responder"}` : "Shared workspace · local access";
+    $("account-name").textContent = sessionInfo.user ? `${sessionInfo.user.name} · ${sessionInfo.user.role === "administrator" ? "Administrator" : "Responder"}` : sessionInfo.public_workspace ? "Public workspace" : "Shared workspace · local access";
     $("sign-out").hidden = !sessionInfo.user;
     return true;
   }

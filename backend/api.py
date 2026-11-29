@@ -480,7 +480,9 @@ def calibration_thresholds(calibration):
 
 def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=None, db_path=None,
                fetch=fetch_window, max_pending=100, require_accounts=False, help_bot=None,
-               evaluation_token=None, render_origin=None):
+               evaluation_token=None, render_origin=None, public_workspace=False):
+    if public_workspace and require_accounts:
+        raise ValueError("Public workspace access and required accounts are mutually exclusive")
     if evaluation_token is not None and (len(evaluation_token)<16 or evaluation_token==token):
         raise ValueError("Use a separate evaluation publisher token of at least 16 characters")
     if token is not None and len(token) < 16:
@@ -491,14 +493,34 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     inbox = AlertInbox(jobs) if jobs else None
     vault = Credentials(db_path) if db_path else None
     access = Access(jobs) if jobs else None
-    if require_accounts and not (access and access.enabled()):
+
+    def accounts_enabled():
+        return not public_workspace and bool(access and access.enabled())
+
+    def alert_token_required():
+        return public_workspace or accounts_enabled()
+
+    if require_accounts and not accounts_enabled():
         raise ValueError("Individual access is required. Restore an account-enabled workspace or bootstrap its first administrator locally.")
     evaluations = Evaluations(jobs) if jobs else None
     reviews = Reviews(jobs) if jobs else None
-    customer_help = help_bot if help_bot is not None else HelpBot()
+    customer_help = HelpBot(api_key="", enabled=False) if public_workspace else (help_bot if help_bot is not None else HelpBot())
     provider_fetch = fetch
+    allowed_hosts = {host.strip().lower() for host in os.getenv("CORCA_ALLOWED_SOURCE_HOSTS", "").split(",") if host.strip()}
+
+    def validate_public_source(configured):
+        # Only the operator can allow an outbound endpoint for the public console.
+        endpoint = urlsplit(configured.get("prometheus_url", ""))
+        if any(field in configured for field in CREDENTIAL_FIELDS.values()):
+            raise ValueError("Public workspaces cannot use saved or server-side telemetry credentials")
+        if (configured.get("provider", "prometheus") != "prometheus"
+                or endpoint.scheme != "https" or endpoint.port not in (None, 443)
+                or endpoint.hostname not in allowed_hosts):
+            raise ValueError("Public workspaces require an approved HTTPS Prometheus endpoint on port 443")
 
     def fetch(configured, start, end):
+        if public_workspace:
+            validate_public_source(configured)
         values = vault.read(configured) if vault else {}
         try:
             return provider_fetch({**configured, "_credential_values": values} if values else configured, start, end)
@@ -518,6 +540,8 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
         if (saved.get("stopping_policy") != STOPPING_POLICY or
                 "circa" in thresholds and saved.get("feature_policy") != FEATURE_POLICY):
             thresholds = {}
+    if public_workspace and source is not None:
+        validate_public_source(source)
     thresholds = thresholds or {}
     threshold_mode = saved.get("threshold_mode", "calibrated") if saved else "calibrated"
     config_lock = threading.RLock()
@@ -591,14 +615,19 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     bearer = HTTPBearer(auto_error=False)  # Alertmanager sends "Authorization: Bearer <token>"
 
     def authorized(request: Request, key: str | None = Depends(key_header), credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
-        managed = bool(access and access.enabled())
+        managed = accounts_enabled()
         actor = access.resolve(request.cookies.get(COOKIE)) if managed else None
         supplied = key or (credentials.credentials if credentials else None)
         if actor is None and evaluation_token and supplied and secrets.compare_digest(supplied.encode(), evaluation_token.encode()):
             actor = {"id":"evaluation-pipeline","name":"Evaluation pipeline","role":"evaluation_service"}
         if actor is None and token and supplied and secrets.compare_digest(supplied.encode(), token.encode()):
-            actor = {"id":"alertmanager-service" if managed else "legacy-key", "name":"Alertmanager service" if managed else "Shared API key", "role":"service" if managed else "administrator"}
-        if actor is None and not managed and token is None:
+            if managed or public_workspace:
+                actor = {"id":"alertmanager-service", "name":"Alertmanager service", "role":"service"}
+            else:
+                actor = {"id":"legacy-key", "name":"Shared API key", "role":"administrator"}
+        if actor is None and public_workspace:
+            actor = {"id":"public-workspace", "name":"Public workspace visitor", "role":"administrator"}
+        elif actor is None and not managed and token is None:
             actor = {"id":"local-workspace", "name":"Unidentified local user", "role":"administrator"}
         if actor is None:
             raise HTTPException(401, "Sign in to access this workspace" if managed else "invalid API key")
@@ -615,7 +644,9 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
         return actor
 
     def account_administrator(actor=Depends(administrator)):
-        if not access or not access.enabled():
+        if public_workspace:
+            raise HTTPException(404, "Individual access is unavailable in the public workspace")
+        if not accounts_enabled():
             raise HTTPException(409, "Create the first administrator on the deployment host with backend.access bootstrap-admin")
         return actor
 
@@ -627,13 +658,13 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
 
     @app.get("/v1/access/session")
     def session(request: Request):
-        managed = bool(access and access.enabled())
+        managed = accounts_enabled()
         actor = access.resolve(request.cookies.get(COOKIE)) if managed else None
-        return {"enabled":managed, "user":actor, "session_seconds":SESSION_SECONDS}
+        return {"enabled":managed, "user":actor, "session_seconds":SESSION_SECONDS, "public_workspace":public_workspace}
 
     @app.post("/v1/access/login")
     def login(body: LoginRequest, request: Request):
-        if not access or not access.enabled():
+        if not accounts_enabled():
             raise HTTPException(409, "Individual access is not enabled")
         origin = browser_origin(request)
         if render_origin and (origin != render_origin or request.headers.get("origin") != render_origin):
@@ -651,7 +682,7 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
 
     @app.post("/v1/access/logout")
     def logout(request: Request, actor=Depends(authorized)):
-        if access and request.cookies.get(COOKIE):
+        if accounts_enabled() and request.cookies.get(COOKIE):
             access.logout(request.cookies[COOKIE],actor)
         response = JSONResponse({"signed_out":True}); response.delete_cookie(COOKIE,path="/",samesite="strict")
         return response
@@ -671,7 +702,7 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
 
     @app.post("/v1/access/users/{identifier}/password")
     def change_password(identifier: str, body: PasswordChange, actor=Depends(authorized)):
-        if not access or not access.enabled():
+        if not accounts_enabled():
             raise HTTPException(409, "Individual access is not enabled")
         if actor["id"] != identifier and actor["role"] != "administrator":
             raise HTTPException(403, "Administrator access required")
@@ -745,7 +776,7 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     def ask_help(body: HelpQuestion, actor=Depends(authorized)):
         with config_lock:
             context = {"current_view":body.view, "role":actor["role"],
-                       "individual_access":bool(access and access.enabled()),
+                       "individual_access":accounts_enabled(),
                        "monitoring_connected":source is not None,
                        "provider":source.get("provider", "prometheus") if source else None,
                        "service_count":len(source.get("services") or []) if source else 0,
@@ -825,19 +856,23 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
         identifier, values = None, {}
         try:
             candidate_source = dict(setup.source)
+            if public_workspace and setup.credentials:
+                raise ValueError("The public workspace accepts telemetry endpoints without credentials")
             if setup.credentials:
                 identifier, references, values = vault.prepare(candidate_source.get("provider", "prometheus"), setup.credentials)
                 for field in CREDENTIAL_FIELDS.values():
                     candidate_source.pop(field, None)
                 candidate_source.update(references)
             candidate = validate_source(candidate_source)
+            if public_workspace:
+                validate_public_source(candidate)
             if values and urlsplit(candidate.get("prometheus_url", candidate.get("url"))).scheme != "https" and urlsplit(candidate.get("prometheus_url", candidate.get("url"))).hostname not in ("localhost", "127.0.0.1", "::1", "host.docker.internal"):
                 raise ValueError("Use HTTPS when sending credentials to a remote telemetry endpoint")
         except (ValueError, TypeError, KeyError) as exc:
             raise HTTPException(422, str(exc))
         provider = candidate["provider"]
         hostname = urlsplit(candidate.get("prometheus_url", candidate.get("url"))).hostname
-        allowed = {"localhost", "127.0.0.1", "::1"} | {h.strip() for h in os.getenv("CORCA_ALLOWED_SOURCE_HOSTS", "").split(",") if h.strip()}
+        allowed = {"localhost", "127.0.0.1", "::1"} | allowed_hosts
         if source:
             allowed.add(urlsplit(source.get("prometheus_url", source.get("url", ""))).hostname)
         vendor = (provider in ("datadog", "newrelic") or
@@ -1100,7 +1135,7 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
             raise HTTPException(503, "Start the service with a persistent database to receive alerts")
         with config_lock:
             return {**inbox.recent(status, q), "receiver_ready": True,
-                    "diagnoses_ready": bool(source and source["alert_method"] in thresholds), "requires_auth": token is not None, "service_token_required": bool(access and access.enabled()), "service_token_configured": token is not None}
+                    "diagnoses_ready": bool(source and source["alert_method"] in thresholds), "requires_auth": token is not None, "service_token_required": alert_token_required(), "service_token_configured": token is not None}
 
     def receive_alerts(hook, origin="alertmanager"):
         if inbox is None:
@@ -1185,7 +1220,7 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     @app.post("/v1/alerts", dependencies=[Depends(authorized)])
     def alert(hook: AlertmanagerWebhook, actor=Depends(authorized)):
         """Persist received alert state and deduplicate the associated diagnosis."""
-        if access and access.enabled() and actor["role"] != "service":
+        if alert_token_required() and actor["role"] != "service":
             raise HTTPException(403, "Use the Alertmanager service token for webhook delivery")
         return receive_alerts(hook)
 
@@ -1286,6 +1321,7 @@ def main():
     on_render = os.getenv("RENDER") == "true" and os.getenv("RENDER_SERVICE_TYPE") == "web"
     uvicorn.run(create_app(token, thresholds, source=source, db_path=args.db, max_pending=args.max_pending,
                            evaluation_token=evaluation_token, require_accounts=os.getenv("CORCA_REQUIRE_ACCOUNTS") == "1",
+                           public_workspace=os.getenv("CORCA_PUBLIC_WORKSPACE") == "1",
                            render_origin=os.getenv("RENDER_EXTERNAL_URL") if on_render else None),
                 host=args.host, port=args.port, timeout_keep_alive=5,
                 # Includes idle browser keep-alives; expensive work has separate admission limits.
