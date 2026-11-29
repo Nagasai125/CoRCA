@@ -25,7 +25,7 @@ import pandas as pd
 import requests
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from starlette.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -478,7 +478,7 @@ def calibration_thresholds(calibration):
     return thresholds
 
 
-def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=None, db_path=None, fetch=fetch_window, max_pending=100, require_accounts=False, help_bot=None, evaluation_token=None):
+def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=None, db_path=None, fetch=fetch_window, max_pending=100, require_accounts=False, help_bot=None, evaluation_token=None, public_demo=False):
     if evaluation_token is not None and (len(evaluation_token)<16 or evaluation_token==token):
         raise ValueError("Use a separate evaluation publisher token of at least 16 characters")
     if token is not None and len(token) < 16:
@@ -748,6 +748,10 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
     landing, console = (web / "index.html").read_text(), (web / "app.html").read_text()
     app.mount("/assets/fonts", StaticFiles(directory=web / "fonts"), name="console-fonts")
 
+    @app.get('/assets/workspace.css', include_in_schema=False)
+    def workspace_styles():
+        return FileResponse(web / 'workspace.css', media_type='text/css')
+
     @app.get('/assets/workspace-visuals.js',include_in_schema=False)
     def workspace_visuals():
         return FileResponse(web/'workspace-visuals.js',media_type='application/javascript')
@@ -758,7 +762,18 @@ def create_app(token=None, thresholds=None, timeout=20, concurrency=2, source=No
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def home():
+        if public_demo:
+            return RedirectResponse('/demo')
         return landing
+
+    if public_demo:
+        @app.get('/demo', include_in_schema=False)
+        def committee_demo():
+            return FileResponse(web / 'demo.html', media_type='text/html')
+
+        @app.get('/demo/data.json', include_in_schema=False)
+        def committee_demo_data():
+            return FileResponse(web / 'demo-data.json', media_type='application/json')
 
     console = console.replace("__CORCA_APP_VERSION__", app.version)
 
@@ -1269,7 +1284,10 @@ def main():
     if source is not None:
         Path(args.db).parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO)
-    uvicorn.run(create_app(token, thresholds, source=source, db_path=args.db, max_pending=args.max_pending, evaluation_token=evaluation_token, require_accounts=os.getenv("CORCA_REQUIRE_ACCOUNTS", "0") == "1"), host=args.host, port=args.port, timeout_keep_alive=5,
+    uvicorn.run(create_app(token, thresholds, source=source, db_path=args.db, max_pending=args.max_pending,
+                           evaluation_token=evaluation_token, require_accounts=os.getenv("CORCA_REQUIRE_ACCOUNTS") == "1",
+                           public_demo=os.getenv("CORCA_PUBLIC_DEMO") == "1"),
+                host=args.host, port=args.port, timeout_keep_alive=5,
                 # Includes idle browser keep-alives; expensive work has separate admission limits.
                 limit_concurrency=64, timeout_graceful_shutdown=70)
 

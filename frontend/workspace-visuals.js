@@ -1,5 +1,15 @@
 /* Native charts and local interaction; no chart library or polling of metric previews. */
 (() => {
+  function element(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid instanceof Node ? kid : String(kid));
+    return e;
+  }
   const colors=['#0b57d0','#78a9fa','#c5dafc','#e98200','#9299a6'];
   const rankBands=['Rank 1','Ranks 2–3','Ranks 4–5','Not in top 5','Unavailable'];
   const incidentsPerPage=25;
@@ -76,8 +86,9 @@
   function evaluations({host,h,runs,openDiagnosis,openTools,onRefresh,state={}}){
     host.className='reference-layout ref-evaluations';
     const usable=evaluationRuns(runs);
-    const refresh=h('button',{type:'button',class:'btn',disabled:!onRefresh,onclick:onRefresh},'Refresh evaluations');
-    if(!usable.length){host.replaceChildren(h('div',{class:'pagehead'},h('h1',{},'Evaluations'),h('div',{class:'ref-eval-controls'},h('button',{type:'button',class:'btn',onclick:()=>openTools?.()},'Pipeline tools'),refresh)),h('section',{class:'card'},h('h2',{},'No scored incidents'),h('p',{class:'hint'},'Review a diagnosis or publish an evaluation report.')));return;}
+    const refresh=onRefresh?h('button',{type:'button',class:'btn',onclick:onRefresh},'Refresh evaluations'):null;
+    const pipelineTools=()=>openTools?h('button',{type:'button',class:'btn',onclick:openTools},'Pipeline tools'):null;
+    if(!usable.length){host.replaceChildren(h('div',{class:'pagehead'},h('h1',{},'Evaluations'),h('div',{class:'ref-eval-controls'},pipelineTools(),refresh)),h('section',{class:'card'},h('h2',{},'No scored incidents'),h('p',{class:'hint'},'Review a diagnosis or publish an evaluation report.')));return;}
     const runOption=run=>{
       const label=runLabel(run);
       return h('option',{value:String(run.id)},label===run.name?label:`${label} · ${run.scope}`);
@@ -127,7 +138,8 @@
       runDate.textContent=run.completed_at?new Date(run.completed_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
       runSelect.title=run.name;
       compare.title=previous?.name||'No comparison';
-      pipeline.replaceChildren(run.pipeline_url?h('a',{class:'btn',href:run.pipeline_url,target:'_blank',rel:'noopener noreferrer'},'Open pipeline ↗'):h('button',{type:'button',class:'btn',onclick:()=>openTools?.()},'Pipeline tools'));
+      const pipelineLink=run.pipeline_url?h('a',{class:'btn',href:run.pipeline_url,target:'_blank',rel:'noopener noreferrer'},'Open pipeline ↗'):pipelineTools();
+      pipeline.replaceChildren(...(pipelineLink?[pipelineLink]:[]));
       const checks=run.gates||[],failed=checks.filter(g=>g.status==='fail').length;
       const setMetrics=h('div',{class:'eval-kpis ref-set-metrics'},
         ...[['complete','Exact match','All causes, no extras.'],['precision','Precision','Share of candidates that were causes.'],['recall','Recall','Share of confirmed causes found.']].map(([key,name,detail])=>
@@ -328,7 +340,7 @@
     const metadata=h('div',{class:'ref-incident-meta'},badge,alerts.some(a=>a.status==='firing')?h('span',{class:'ref-badge red'},'Alert firing'):null,h('span',{},'Started '+fmtTime(job.inject_time)),h('span',{class:'mono'},'Diagnosis #'+job.id.slice(0,8)),fixture?h('span',{class:'ref-badge'},'Synthetic fixture'):null);
     const draft=h('textarea',{'aria-label':'Incident status draft'});draft.value=`${entry||'Incident'} · ${fmtTime(job.inject_time)}. ${root?'CoRCA points to '+root+' first. '+(path.length?'Dependency path: '+path.join(' → ')+'. ':''):'No candidate cause was named. '}${unexplained.length?'Still unexplained: '+unexplained.join(', ')+'. ':''}${gaps.length?'Missing samples: '+gapServices.join(', ')+'. ':''}Next: ${root?'inspect '+root+' metrics and recent changes':'verify incident timing and service coverage'}. Findings need independent confirmation.`;
     if(typeof draftText==='string')draft.value=draftText;
-    const tools=h('div',{class:'ref-incident-tools'},h('button',{type:'button',class:'btn',onclick:()=>copyText(draft.value)},'Copy update'),h('button',{type:'button',class:'btn',onclick:ask},'Ask CoRCA'));
+    const tools=h('div',{class:'ref-incident-tools'},h('button',{type:'button',class:'btn',onclick:()=>copyText(draft.value)},'Copy update'),ask?h('button',{type:'button',class:'btn',onclick:ask},'Ask CoRCA'):null);
     const tabButtons=[h('button',{type:'button',onclick:()=>switchView(false)},'Summary'),h('button',{type:'button',onclick:()=>switchView(true)},'Service map')];
     const tabs=h('div',{class:'ref-segment',role:'group','aria-label':'Diagnosis view'},...tabButtons);
     const pagehead=h('div',{class:'ref-diagnosis-heading'},h('div',{},heading,metadata,subtitle),h('div',{class:'ref-heading-right'},tabs,tools));
@@ -344,7 +356,7 @@
       const coverage=()=>{investigation.open=true;blind.scrollIntoView({block:'start'});},insufficient=result.status==='insufficient_evidence';
       takeaway.append(h('dt',{},'Why'),h('dd',{},state.description),
         h('dt',{},'Next check'),h('dd',{},state.incomplete?'Review the run details before retrying.':insufficient?'Check for missing streams and verify the incident window.':'Compare the incident window with the affected service’s logs.'));
-      strip.append(h('div',{class:'actions'},h('button',{type:'button',class:'link-button',onclick:coverage},'Review data coverage'),state.incomplete?h('button',{type:'button',class:'btn',onclick:rerun},'Run again'):!insufficient?h('button',{type:'button',class:'btn',onclick:()=>logs(latest?.service||'')},'Analyze logs'):null));
+      strip.append(h('div',{class:'actions'},h('button',{type:'button',class:'link-button',onclick:coverage},'Review data coverage'),state.incomplete&&rerun?h('button',{type:'button',class:'btn',onclick:rerun},'Run again'):!state.incomplete&&!insufficient&&logs?h('button',{type:'button',class:'btn',onclick:()=>logs(latest?.service||'')},'Analyze logs'):null));
     }
     const graph=h('div',{class:'ref-graph'}),traceBar=h('div',{class:'ref-trace'}),inspector=h('aside',{class:'card ref-inspector'});
     const graphTitle=h('h2',{},root?'How it spread':'Service dependencies'),traceLink=h('button',{type:'button',class:'link-button',onclick:()=>switchView(true)},'Trace it step by step');
@@ -408,11 +420,24 @@
     }
     if(result.fusion||roots.length||result.structural_model)main.append(analysisCards);
     const candidates=h('section',{class:'card ref-candidates'},h('div',{class:'ref-card-head'},h('h2',{},root?'Candidates':'Outcome review'),root?h('span',{class:'hint'},'Relative scores, not probabilities.'):null));
-    const table=h('table',{},h('caption',{class:'sr'},'Candidate causes and independent outcome review'),h('thead',{},h('tr',{},...['#','Service','Relative score','Evidence','Explains the alert?','Your call'].map(text=>h('th',{scope:'col'},text))))),tbody=h('tbody',{}),maxScore=Math.max(0,...rounds.map(r=>Number.isFinite(r.score)?r.score:0));
-    roots.forEach((name,i)=>{const round=rounds.find(r=>r.service===name),item=series.find(s=>s.service===name),score=round?.score,dep=dependencyPath(edges,entry,name);tbody.append(h('tr',{},h('td',{},String(i+1)),h('td',{},h('strong',{class:'mono'},name),h('small',{},item?metricSummary(item):'No captured metric')),h('td',{},h('div',{class:'ref-score'},h('div',{class:'quality-track'},h('div',{class:'quality-fill',style:`width:${maxScore&&Number.isFinite(score)?Math.max(0,score)/maxScore*100:0}%`})),h('span',{class:'mono'},number(score)))),h('td',{class:item?.gaps?.length?'ref-amber':'ref-blue'},item?.gaps?.length?'Data gap':item?'Captured signal':'Not captured'),h('td',{},round?.explained?.includes(entry)?'Yes'+(dep.length>2?', via '+dep[1]:', directly'):'Not reported'),h('td',{},h('div',{class:'ref-review-actions'},h('button',{type:'button',class:'btn ref-confirm',onclick:()=>review(name,'confirm')},outcomeReview?.outcome==='fault'&&outcomeReview.root_causes.includes(name)?'Confirmed':'Confirm'),h('button',{type:'button',class:'btn',onclick:()=>review(name,'rule_out')},outcomeReview&&outcomeReview.outcome!=='unconfirmed'&&!outcomeReview.root_causes.includes(name)?'Ruled out':'Rule out')))));});table.append(tbody);
-    if(roots.length)candidates.append(h('div',{class:'ref-table-scroll'},table));else candidates.append(h('div',{class:'ref-empty'},'Confirm whether this was an incident or a healthy window.',job.status==='cancelled'?h('p',{class:'hint'},'Cancelled runs are not scored in evaluations. Run a completed analysis before reviewing its outcome.'):h('button',{type:'button',class:'btn',onclick:()=>review()},'Review outcome')));
-    candidates.append(h('p',{class:'ref-card-foot'},root?'Confirm causes only with independent evidence.':'Only independently verified outcomes are included in evaluations.'));
-    const technical=h('details',{class:'ref-technical'},h('summary',{},'Diagnosis details & evidence'),h('p',{class:'hint'},data.note),h('p',{class:'mono hint'},`Window ${fmtClock(job.window[0])}–${fmtClock(job.window[1])} · ${job.method.toUpperCase()} · ${result.processing_seconds?.toFixed(2)??'unknown'} s processing`),h('div',{class:'actions'},h('button',{type:'button',class:'btn',onclick:download},'Download evidence'),h('button',{type:'button',class:'btn',onclick:rerun},'Re-run diagnosis')));
+    const columnsLabels=['#','Service','Relative score','Evidence','Explains the alert?',review?'Your call':'Recorded outcome'];
+    const table=h('table',{},h('caption',{class:'sr'},'Candidate causes and independent outcome review'),h('thead',{},h('tr',{},...columnsLabels.map(text=>h('th',{scope:'col'},text))))),tbody=h('tbody',{}),maxScore=Math.max(0,...rounds.map(r=>Number.isFinite(r.score)?r.score:0));
+    function outcomeLabel(name){
+      if(!outcomeReview||outcomeReview.outcome==='unconfirmed')return 'Unconfirmed';
+      return outcomeReview.root_causes.includes(name)?'Confirmed':'Ruled out';
+    }
+    function candidateReviewCell(name){
+      const outcome=outcomeLabel(name);
+      if(!review)return outcome;
+      return h('div',{class:'ref-review-actions'},
+        h('button',{type:'button',class:'btn ref-confirm',onclick:()=>review(name,'confirm')},outcome==='Confirmed'?outcome:'Confirm'),
+        h('button',{type:'button',class:'btn',onclick:()=>review(name,'rule_out')},outcome==='Ruled out'?outcome:'Rule out'));
+    }
+    roots.forEach((name,i)=>{const round=rounds.find(r=>r.service===name),item=series.find(s=>s.service===name),score=round?.score,dep=dependencyPath(edges,entry,name);tbody.append(h('tr',{},h('td',{},String(i+1)),h('td',{},h('strong',{class:'mono'},name),h('small',{},item?metricSummary(item):'No captured metric')),h('td',{},h('div',{class:'ref-score'},h('div',{class:'quality-track'},h('div',{class:'quality-fill',style:`width:${maxScore&&Number.isFinite(score)?Math.max(0,score)/maxScore*100:0}%`})),h('span',{class:'mono'},number(score)))),h('td',{class:item?.gaps?.length?'ref-amber':'ref-blue'},item?.gaps?.length?'Data gap':item?'Captured signal':'Not captured'),h('td',{},round?.explained?.includes(entry)?'Yes'+(dep.length>2?', via '+dep[1]:', directly'):'Not reported'),h('td',{},candidateReviewCell(name))));});table.append(tbody);
+    if(roots.length)candidates.append(h('div',{class:'ref-table-scroll'},table));else if(!review)candidates.append(h('p',{},outcomeReview?.outcome==='healthy'?'The recorded window was healthy.':'No candidate outcome was recorded.'));
+    else candidates.append(h('div',{class:'ref-empty'},'Confirm whether this was an incident or a healthy window.',job.status==='cancelled'?h('p',{class:'hint'},'Cancelled runs are not scored in evaluations. Run a completed analysis before reviewing its outcome.'):h('button',{type:'button',class:'btn',onclick:()=>review()},'Review outcome')));
+    candidates.append(h('p',{class:'ref-card-foot'},root?(review?'Confirm causes only with independent evidence.':'Outcomes use the known simulated faults.'):'Only independently verified outcomes are included in evaluations.'));
+    const technical=h('details',{class:'ref-technical'},h('summary',{},'Diagnosis details & evidence'),h('p',{class:'hint'},data.note),h('p',{class:'mono hint'},`Window ${fmtClock(job.window[0])}–${fmtClock(job.window[1])} · ${job.method.toUpperCase()} · ${result.processing_seconds?.toFixed(2)??'unknown'} s processing`),h('div',{class:'actions'},h('button',{type:'button',class:'btn',onclick:download},'Download evidence'),rerun?h('button',{type:'button',class:'btn',onclick:rerun},'Re-run diagnosis'):null));
     function inspect(name,reset=false){focused=name;trace=reset?[name]:trace.includes(name)?trace.slice(0,trace.indexOf(name)+1):[...trace,name];drawMap();}
     function drawMap(){
       traceBar.replaceChildren(h('span',{class:'hint'},'Your trace'),...trace.map(name=>h('button',{type:'button',class:'trace-chip',onclick:()=>inspect(name)},name)),h('button',{type:'button',class:'link-button',onclick:()=>inspect(entry,true)},'Start over'));
@@ -434,7 +459,7 @@
       for(const name of deps)inspector.append(h('div',{class:'ref-dependency'},h('div',{},h('span',{class:'mono'},name),h('small',{},gaps.some(s=>s.service===name)?'Missing metric samples':roots.includes(name)?'#'+(roots.indexOf(name)+1)+' candidate':'Not ranked as a cause')),h('button',{type:'button',class:'btn '+(name===path[path.indexOf(focused)+1]?'primary':''),onclick:()=>inspect(name)},'Follow')));
       if(!deps.length)inspector.append(h('p',{class:'hint'},'No downstream dependency configured. This does not confirm a root cause.'));
       if(parents.length>10||children.length>10)inspector.append(h('p',{class:'hint'},'Map preview shows up to 10 neighbors per column. All direct dependencies are listed above.'));
-      inspector.append(h('div',{class:'ref-inspector-actions'},h('button',{type:'button',class:'btn',onclick:()=>{switchView(false);investigation.open=true;evidence.scrollIntoView({block:'start'});}},'Full evidence'),h('button',{type:'button',class:'btn',onclick:()=>logs(focused)},'Analyze its logs')));
+      inspector.append(h('div',{class:'ref-inspector-actions'},h('button',{type:'button',class:'btn',onclick:()=>{switchView(false);investigation.open=true;evidence.scrollIntoView({block:'start'});}},'Full evidence'),logs?h('button',{type:'button',class:'btn',onclick:()=>logs(focused)},'Analyze its logs'):null));
     }
     replay.addEventListener('input',()=>{cursor=Number(replay.value);clock.textContent=fmtClock(cursor);replay.setAttribute('aria-valuetext',fmtTime(cursor));for(const {item,value} of readouts)value.textContent=valueAt(item,cursor);for(const line of host.querySelectorAll('[data-replay-cursor]')){const x=12+(cursor-Number(line.dataset.start))/(Number(line.dataset.end)-Number(line.dataset.start))*606;line.setAttribute('x1',x);line.setAttribute('x2',x);}});
     function switchView(value){
@@ -449,5 +474,5 @@
     const candidateReview=h('details',{class:'card setup-section'},h('summary',{},root?'Candidate scores & outcome review':'Outcome review'),candidates);
     host.replaceChildren(pagehead,strip,investigation,candidateReview,technical);switchView(mapOnly);
   }
-  globalThis.CoRCAVisuals={rank,stats,comparable,interval,declaredTargets,runLabel,evaluationRuns,evaluationHistory,dependencyPath,metricSummary,evidenceCoverage,diagnosisState,evaluations,diagnosis};
+  globalThis.CoRCAVisuals={element,rank,stats,comparable,interval,declaredTargets,runLabel,evaluationRuns,evaluationHistory,dependencyPath,metricSummary,evidenceCoverage,diagnosisState,evaluations,diagnosis};
 })();

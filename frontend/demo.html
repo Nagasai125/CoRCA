@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoRCA Committee Demo</title>
+<link rel="stylesheet" href="/assets/workspace.css">
+<link rel="stylesheet" href="/assets/workspace-visuals.css">
+<style>
+  .demo-content { margin:0 auto; max-width:1300px; }
+  .demo-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:24px; }
+  .demo-header nav { display:flex; gap:8px; }
+  .demo-header [aria-current=page] { background:var(--selected); }
+  .demo-cases { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+  .demo-cases .card { display:flex; flex-direction:column; align-items:flex-start; }
+  .demo-cases .card h2 { margin-bottom:8px; }
+  .demo-cases .card p { margin-bottom:16px; }
+  .demo-cases .card .btn { margin-top:auto; }
+</style>
+</head>
+<body>
+<a class="skip" href="#demo-content">Skip to demo</a>
+<main class="workspace-content demo-content" id="demo-content">
+  <header class="demo-header">
+    <a class="brand" href="/demo">CoRCA</a>
+    <nav aria-label="Committee demo">
+      <a class="btn" id="demo-diagnoses" href="/demo">Diagnoses</a>
+      <a class="btn" id="demo-evaluations" href="/demo?view=quality">Evaluations</a>
+    </nav>
+  </header>
+  <p class="hint">Committee demo · Recorded synthetic incidents · Read only</p>
+  <section id="demo-view" aria-label="Demo results"><p role="status">Loading demo…</p></section>
+  <p class="toast" id="demo-status" role="status"></p>
+</main>
+<script src="/assets/workspace-visuals.js"></script>
+<script>
+(() => {
+  const view = document.getElementById("demo-view");
+  const query = new URLSearchParams(location.search);
+  const quality = query.get("view") === "quality";
+  document.getElementById(quality ? "demo-evaluations" : "demo-diagnoses").setAttribute("aria-current","page");
+  const h = CoRCAVisuals.element;
+  const caseURL = id => "/demo?case="+encodeURIComponent(id);
+  const fmtTime = seconds => new Date(seconds*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  const fmtClock = seconds => new Date(seconds*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  let noticeTimer;
+
+  function notice(text) {
+    const status = document.getElementById("demo-status");
+    status.textContent = text;
+    status.classList.add("show");
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => status.classList.remove("show"), 3500);
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); notice("Copied."); }
+    catch { notice("Clipboard is unavailable."); }
+  }
+  function download(bundle) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
+    h("a",{href:url,download:"corca-"+bundle.diagnosis.id+".json"}).click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  async function openDemo() {
+    const response = await fetch("/demo/data.json",{credentials:"omit"});
+    if (!response.ok) throw new Error("Demo data could not load.");
+    const {cases,run} = await response.json();
+    const records = Object.values(cases);
+    if (quality) {
+      CoRCAVisuals.evaluations({host:view,h,runs:[run],openDiagnosis:id => {
+        const incident = records.find(record => record.bundle.diagnosis.id === id);
+        if (incident) location.assign(caseURL(incident.id));
+      }});
+      return;
+    }
+    const id = query.get("case");
+    const incident = records.find(record => record.id === id);
+    if (incident) {
+      const {bundle} = incident;
+      const evidence = {evidence:bundle.evidence,review:{review:bundle.review},uncertainty:bundle.uncertainty};
+      await CoRCAVisuals.diagnosis({host:view,h,job:bundle.diagnosis,fmtTime,fmtClock,
+        api:async path => evidence[path.split("/").at(-1)], copyText, share:() => copyText(location.href),
+        download:() => download(bundle), back:() => location.assign("/demo")});
+      return;
+    }
+    view.replaceChildren(h("div",{},h("div",{class:"pagehead"},h("div",{},h("h1",{},"Explore two CoRCA diagnoses"),
+      h("p",{},"See how CoRCA handles a healthy window and an incident with two simultaneous faults."))),
+      id ? h("p",{class:"hint",role:"status"},"That demo case is unavailable. Choose a case below.") : null,
+      h("div",{class:"demo-cases"},records.map(record => h("article",{class:"card"},
+        h("h2",{},record.title),h("p",{},record.description),h("a",{class:"btn primary",href:caseURL(record.id)},"Open "+record.title.toLowerCase()))))));
+  }
+  openDemo().catch(() => view.replaceChildren(h("p",{class:"error",role:"alert"},"The demo could not load. Reload this page to try again.")));
+})();
+</script>
+</body>
+</html>

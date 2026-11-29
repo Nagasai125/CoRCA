@@ -26,6 +26,32 @@ def sign_in(client, username="owner", password=PASSWORD):
     return client.post('/v1/access/login',json={"username":username,"password":password})
 
 
+def test_public_demo_only_serves_packaged_synthetic_evidence(tmp_path):
+    database, _, _ = workspace(tmp_path)
+    with TestClient(create_app(TOKEN, db_path=database, require_accounts=True)) as client:
+        assert client.get('/demo').status_code == 404
+        assert client.get('/demo/data.json').status_code == 404
+
+    with TestClient(create_app(TOKEN, db_path=database, require_accounts=True, public_demo=True)) as client:
+        assert client.get('/', follow_redirects=False).headers['location'] == '/demo'
+        page = client.get('/demo')
+        assert page.status_code == 200 and 'CoRCA Committee Demo' in page.text
+        data = client.get('/demo/data.json').json()
+        assert data['run']['evidence_kind'] == 'synthetic'
+        assert data['run']['case_count'] == 2
+        for case in data['run']['cases']:
+            bundle = data['cases'][case['case_id']]['bundle']
+            assert bundle['diagnosis']['id'] == case['diagnosis_id']
+            assert bundle['review']['evidence_kind'] == 'synthetic'
+            assert set(bundle['diagnosis']['result']['root_causes']) == set(case['truth'])
+        assert client.post('/demo/data.json', json={}).status_code == 405
+        assert client.get('/v1/access/session').json()['enabled'] is True
+        for path in ('/v1/diagnoses', '/v1/evaluations', '/v1/config', '/v1/access/users'):
+            assert client.get(path).status_code == 401
+        for path in ('/v1/diagnoses/import', '/v1/evaluations', '/v1/connections'):
+            assert client.post(path, json={}).status_code == 401
+
+
 def test_roles_enforced_on_every_configuration_path_and_service_key_is_scoped(tmp_path):
     database, access, owner = workspace(tmp_path)
     access.create_user("responder",RESPONDER_PASSWORD,"responder",{"id":owner['id'],"name":"owner"})
