@@ -5,9 +5,13 @@ microservice incidents. It compares service metrics around an incident, uses
 service dependencies to rank candidate causes, and shows the evidence that
 remains unexplained.
 
-**Status: beta.** Designed for one workspace, one application replica, and a
-trusted team. Findings guide investigation; they are not confirmed causes or
-automatic remediation. SSO, MFA, and tenant isolation are not included.
+The project combines a diagnosis engine, an interactive investigation console,
+and reproducible evaluation tools. It supports a shared team workspace served
+by a single application instance. Ranked candidates, supporting telemetry,
+and recorded outcomes help reviewers assess each investigation.
+
+For a guided review, start with the [reproducible walkthrough](#reproducible-review)
+and the [committee review guide](docs/guides/defense.md).
 
 ## What it does
 
@@ -17,19 +21,34 @@ automatic remediation. SSO, MFA, and tenant isolation are not included.
   from confirmed earlier outcomes. See [joint investigations](docs/guides/joint-diagnosis.md).
 - **Receive alerts:** collect Alertmanager updates and link alerts to diagnoses.
 - **Analyze log files:** find recurring patterns, explore counts over time, and
-  download reports. No monitoring connection is required; uploads are not retained.
+  download reports. Standalone uploads are processed in memory.
 - **Review evaluations:** display published diagnosis, AI help, and software-check
-  results with sample counts and provenance. Pipelines execute outside CoRCA.
+  results with sample counts and provenance. Browse run history, compare matched
+  evaluations, and inspect individual incidents.
 - **Get help:** read the bundled guides or enable optional AI answers.
 
 Monitoring adapters: **Prometheus, Grafana Cloud Metrics, Datadog, Dynatrace,
 and New Relic**. OpenTelemetry can feed the connected metrics backend.
 
-## Quick start
+## Diagnosis method
 
-For a reproducible defense workspace and evaluation pipeline, follow the
-[committee review guide](docs/guides/defense.md). It includes a short synthetic
-walkthrough and full recorded-data evaluation with baseline comparisons.
+CoRCA extends a single-cause ranking method through an iterative explain-away
+process. The engine supports BARO and an adapted CIRCA PC/RHT baseline using
+RCAEval components.
+
+1. Rank candidate services from telemetry before and during the incident.
+2. Select the leading candidate and use the service dependency graph to identify
+   the symptoms it explains.
+3. Remove those symptoms while preserving callers' resource metrics as evidence
+   for additional faults.
+4. Repeat while residual anomaly evidence exceeds the configured threshold,
+   within the round and execution-time limits.
+
+Each result records the selected services, explained symptoms, and residual
+evidence. The [research workflow](docs/research/workflow.md) describes threshold
+calibration, baseline construction, and evaluation policies.
+
+## Quick start
 
 Requires Git and a running Docker daemon with Docker Compose.
 
@@ -40,7 +59,7 @@ docker compose up -d --build --wait
 ```
 
 Open [CoRCA](http://localhost:8000/app). Workspace data persists in a Docker volume.
-No Kubernetes cluster or benchmark dataset is required.
+The Compose configuration starts the application as a standalone local service.
 
 A fresh installation uses shared administrator access and binds to localhost.
 [Create named accounts](docs/guides/operations.md#individual-access) before sharing
@@ -106,9 +125,8 @@ Research and lab tools run separately. [Diagram source](docs/architecture/corca-
 | `scripts/` | Research experiments, benchmarks, calibration, and reporting |
 | `docs/` | Current guides, API reference, architecture, and research procedures |
 
-FastAPI serves the vanilla HTML/JavaScript frontend. SQLite stores workspace data.
-The production package includes `frontend/`, `backend/`, and `corca/`; lab,
-research, and test tools are excluded.
+The application package contains `frontend/`, `backend/`, and `corca/`.
+The checkout also provides the lab, research, and test tools used for evaluation.
 
 ## Local development
 
@@ -120,20 +138,48 @@ uv pip install --no-deps --require-hashes -r backend/rcaeval.lock
 uv run --no-sync corca-serve
 ```
 
-Open [the local console](http://localhost:8000/app). The frontend has no separate
-build step. Run these checks before submitting changes:
+Open [the local console](http://localhost:8000/app). FastAPI serves the frontend
+assets directly. Run the Python and frontend checks with:
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run --no-sync python -m pytest -q
-node --test tests/console-navigation.test.cjs tests/console-html.test.cjs
+node --test tests/*.test.cjs
 ```
+
+## Reproducible review
+
+After installing the Python dependencies above, run the bundled **synthetic**
+walkthrough. It exercises the API, diagnosis queue, worker, outcome review,
+and evaluation publication using a healthy case and a concurrent-fault case
+with metrics, logs, and traces.
+
+Use a new output directory for each run:
+
+```sh
+uv run --no-sync python -m scripts.defense demo --out results/defense-demo
+uv run --no-sync python -m scripts.defense verify --out results/defense-demo
+uv run --no-sync python -m scripts.defense serve --out results/defense-demo
+```
+
+Open [the review workspace](http://localhost:8048/app?view=quality) to inspect
+evaluations and saved diagnoses. The generated `committee-review.zip` includes
+the source snapshot, demonstration inputs, results, and review workspace.
+Verify the package before serving it, and retain the original ZIP as the
+reproducibility record.
+
+For recorded-data research evaluation, follow the
+[committee review guide](docs/guides/defense.md) with the RCAEval Online Boutique
+dataset and separately collected calibration and held-out incidents. Reports
+include cause-set precision, recall, F1, complete matches, baseline comparisons,
+and per-case execution status. The [evaluation runbook](docs/research/evaluation.md)
+describes the ablation, sensitivity, and incident-level comparison procedures.
 
 ## Contributing
 
 For bugs, include reproduction steps and expected/actual behavior. For pull
 requests, keep the scope focused, explain the user impact, list checks run, and
-update affected docs. Do not commit credentials, customer logs, databases, or
-local experiment outputs.
+update affected docs. Keep credentials, customer logs, databases, and local
+experiment outputs in private, ignored storage.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, review expectations, browser and
 package checks, and the separation between application and research work.
